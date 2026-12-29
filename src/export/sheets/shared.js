@@ -13,7 +13,7 @@ export const COUNT_HEADINGS = [
   'Draws',
   'Losses',
   'Clean sheets (keeper)',
-  'Weekly titles',
+  'Monthly titles',
   'Player of the match',
 ];
 export const TABLE_HEADINGS = [

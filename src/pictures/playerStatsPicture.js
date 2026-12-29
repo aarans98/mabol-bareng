@@ -2,8 +2,12 @@
    info: { name, role, season, tiles: [[value, label]], seasons: [[year, stats]] } */
 import { drawCrest, photo } from './assets.js';
 import { drawText, linearGradient, roundRect } from './canvas.js';
+import { NIGHT_PLAYER_CARD } from './night/playerCard.js';
+import { WE_PLAYER_CARD } from './we/playerCard.js';
 
 export const STATS_DESIGNS = {
+  night: NIGHT_PLAYER_CARD,
+  we: WE_PLAYER_CARD,
   classic: {
     label: 'Classic',
     draw(ctx, width, height, info, safeTop, safeBottom, showBadge) {
@@ -250,6 +254,6 @@ export function paintPlayerStats(
   if (!photo.image && !isFrameOnly) {
     drawCrest(ctx, 'program', 540, safeTop + (height - safeTop - safeBottom) * 0.3, 380);
   }
-  const design = STATS_DESIGNS[designKey] || STATS_DESIGNS.classic;
+  const design = STATS_DESIGNS[designKey] || STATS_DESIGNS.night;
   design.draw(ctx, width, height, info, safeTop, safeBottom, photo.image || isFrameOnly);
 }

@@ -11,21 +11,25 @@ import {
   playerName,
   teamOfPlayer,
 } from '../domain/league.js';
+import { METRICS } from '../domain/metrics.js';
 import { describeTeam } from '../domain/teams.js';
 import { motmOf } from '../domain/motm.js';
 import { buildPlayerStats } from '../domain/playerStats.js';
 import { buildStandings, countGoals, findChampions } from '../domain/standings.js';
 import { formatDate, formatMonthYear } from '../shared/format.js';
+import { rankingSubjects, standingsSubjects } from './night/subjects.js';
 
 /** Kinds offered in the studio. 'player-stats' is opened from a player page instead. */
 export const PICTURE_KINDS = {
   champion: 'Champion team',
-  goals: 'Top scorer',
-  assists: 'Top assist',
+  ...Object.fromEntries(Object.entries(METRICS).map(([key, { name }]) => [key, name])),
   player: 'My matchday',
   motm: 'Player of the match',
   month: 'Monthly table',
   summary: 'Match summary',
+  result: 'Match result',
+  standings: 'Standings',
+  ranking: 'Season leaders',
 };
 const MAX_SEASON_ROWS = 4;
 
@@ -63,7 +67,7 @@ function playerStatsSubjects(league, playerId, season = 'all') {
         [totals.goals, 'Goals'],
         [totals.assists, 'Assists'],
         [totals.wins, 'Wins'],
-        [totals.titles, 'Weekly titles'],
+        [totals.titles, 'Monthly titles'],
         player.gk
           ? [totals.cleanSheets, 'Clean sheets']
           : [totals.goals + totals.assists, 'Goals + assists'],
@@ -109,6 +113,7 @@ function summarySubject(league, matchday, week) {
       });
   return {
     id: 'summary',
+    poster: 'summary',
     label: 'All matches',
     headline: isTournament(matchday) ? matchday.title : '',
     no: matchdayNumber(league, matchday),
@@ -129,6 +134,18 @@ function summarySubject(league, matchday, week) {
   };
 }
 
+/** Each played match of the day, for the single result picture. */
+function resultSubjects(league, matchday, week) {
+  const places = matchday.matches.flatMap((match, place) => (match.played ? [place] : []));
+  return summarySubject(league, matchday, week).matches.map((match, i) => ({
+    id: String(places[i]),
+    label: `${match.homeName} ${match.homeScore}-${match.awayScore} ${match.awayName}`,
+    poster: 'result',
+    match,
+    week,
+  }));
+}
+
 function championSubjects(league, matchday, week) {
   return findChampions(matchday).map((row) => ({
     id: row.team,
@@ -136,7 +153,7 @@ function championSubjects(league, matchday, week) {
     ...teamFields(league, row.team),
     ...(describeTeam(league, row.team).isCustom && { teamTitle: 'Champions' }),
     name: describeTeam(league, row.team).title.toUpperCase(),
-    kicker: isTournament(matchday) ? 'TOURNAMENT CHAMPIONS' : 'CHAMPIONS OF THE WEEK',
+    kicker: isTournament(matchday) ? 'TOURNAMENT CHAMPIONS' : 'CHAMPIONS OF THE MONTH',
     hero: row.points,
     heroLabel: 'POINTS',
     stats: [
@@ -165,7 +182,7 @@ function playerBadges(row, hidden) {
     }));
 }
 
-/** Top scorer, top assist (ties give several) or anyone who played. */
+/** The day's leader in one of the METRICS (ties give several), or anyone who played. */
 function weeklyPlayerSubjects(league, matchday, week, kind, hidden) {
   const stats = buildPlayerStats(league.players, [matchday]);
   const table = buildStandings(matchday.matches);
@@ -191,18 +208,18 @@ function weeklyPlayerSubjects(league, matchday, week, kind, hidden) {
         ...base,
         badges: playerBadges(row, hidden),
         kicker: isChampion
-          ? 'WEEKLY CHAMPION'
+          ? 'MONTHLY CHAMPION'
           : `${describeTeam(league, team).title.toUpperCase()} • PLACE ${place}`,
         hero: row.wins,
         heroLabel: row.wins === 1 ? 'WIN' : 'WINS',
       };
     }
-    const unit = kind === 'goals' ? 'GOAL' : 'ASSIST';
+    const { name, one, many } = METRICS[kind];
     return {
       ...base,
-      kicker: kind === 'goals' ? 'TOP SCORER OF THE WEEK' : 'TOP ASSIST OF THE WEEK',
+      kicker: `${name.toUpperCase()} OF THE MONTH`,
       hero: best,
-      heroLabel: unit + (best > 1 ? 'S' : ''),
+      heroLabel: (best > 1 ? many : one).toUpperCase(),
     };
   });
 }
@@ -211,7 +228,7 @@ function weeklyPlayerSubjects(league, matchday, week, kind, hidden) {
 function motmSubjects(league, matchday, week, hidden) {
   return weeklyPlayerSubjects(league, matchday, week, 'player', hidden)
     .filter((subject) => subject.id === motmOf(matchday))
-    .map((subject) => ({ ...subject, medal: true, kicker: 'PLAYER OF THE MATCH' }));
+    .map((subject) => ({ ...subject, kicker: 'PLAYER OF THE MATCH' }));
 }
 
 /** Everyone or everything that can go on the current picture. */
@@ -220,12 +237,15 @@ export function pictureSubjects(league, view) {
   const kind = view.pictureKind || 'goals';
   if (kind === 'player-stats')
     return playerStatsSubjects(league, view.playerId, view.profileSeason || 'all');
+  if (kind === 'ranking') return rankingSubjects(league, view.rankingSeason || 'all');
   if (!matchday) return [];
+  if (kind === 'standings') return standingsSubjects(league, matchday);
   if (kind === 'month') return monthSubjects(league, matchday);
   if (!hasResults(matchday)) return [];
 
   const week = `${matchdayLabel(league, matchday)} • ${formatDate(matchday.date)}`;
   if (kind === 'summary') return [summarySubject(league, matchday, week)];
+  if (kind === 'result') return resultSubjects(league, matchday, week);
   if (kind === 'motm') return motmSubjects(league, matchday, week, view.hiddenStats || []);
   if (kind === 'champion') return championSubjects(league, matchday, week);
   return weeklyPlayerSubjects(league, matchday, week, kind, view.hiddenStats || []);

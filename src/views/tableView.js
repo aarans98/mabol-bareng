@@ -16,7 +16,7 @@ export function tableView() {
     ? `${monthName}, ${shown.dayCount} matchday${shown.dayCount > 1 ? 's' : ''}`
     : '';
   const table = shown.matches.length
-    ? `${standingsCard(shown, true, title)}<p><button class="btn wide" data-action="open-studio" data-kind="${isMonth ? 'month' : 'champion'}">${isMonth ? 'Share monthly table' : 'Share champion frame'}</button></p>`
+    ? `${standingsCard(shown, true, title)}<p><button class="btn wide" data-action="open-studio" data-kind="${isMonth ? 'month' : 'champion'}">${isMonth ? 'Share monthly table' : 'Share champion frame'}</button></p><p><button class="btn pri wide" data-action="open-studio" data-kind="standings" data-subject="${isMonth ? 'month' : 'day'}">Get standings picture</button></p>`
     : '<section class="card pad">No results yet.</section>';
 
   return `${matchdayBar()}<div class="chips">${chip('tableScope', 'day', 'This matchday', !isMonth)}${chip('tableScope', 'month', monthName, isMonth)}</div>${table}<p class="mut">Order: points, goal difference, head-to-head, then goals scored.</p>`;

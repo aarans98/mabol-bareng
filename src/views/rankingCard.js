@@ -1,12 +1,8 @@
 /* "Top scorers" style list: tied players share a rank. */
 import { findPlayer } from '../domain/league.js';
+import { METRICS } from '../domain/metrics.js';
 import { state } from '../state/store.js';
 import { avatar, chevron, playerLink, shareButton } from '../ui/components.js';
-
-const SHARE = {
-  goals: ['goals', 'Make top scorer picture'],
-  assists: ['assists', 'Make top assist picture'],
-};
 
 /**
  * @param stats rows from buildPlayerStats
@@ -31,7 +27,7 @@ export function rankingCard({ title, stats, metric, limit, listId = metric, canS
       : '';
   const share =
     canShare && ranked.length
-      ? `<div class="share"><div>${shareButton(...SHARE[metric])}</div></div>`
+      ? `<div class="share"><div>${shareButton(metric, `Make ${METRICS[metric].name.toLowerCase()} picture`)}</div></div>`
       : '';
 
   return `<section class="card"><h2>${title}</h2>${rows.join('') || '<p class="pad mut">No data yet</p>'}

@@ -56,5 +56,5 @@ export function buildPlayerStats(players, matchdays) {
       }
     }
   }
-  return [...totals.values()];
+  return [...totals.values()].map((row) => ({ ...row, contributions: row.goals + row.assists }));
 }

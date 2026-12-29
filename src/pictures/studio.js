@@ -5,6 +5,9 @@ import { showToast } from '../ui/toast.js';
 import { crestsReady, photo } from './assets.js';
 import { paintPicture } from './paintPicture.js';
 import { pictureSubjects } from './subjects.js';
+import { FRAMES } from './frames.js';
+import { STATS_DESIGNS } from './playerStatsPicture.js';
+import { POSTERS } from './posters.js';
 
 const WEB_FONTS = [
   '400 40px Anton',
@@ -18,10 +21,21 @@ const THUMBNAIL = { width: 216, postHeight: 270, storyHeight: 384 };
 
 export const isStats = () => state.view.pictureKind === 'player-stats';
 
+/** The designs on offer for the current picture, and the view setting that remembers the choice. */
+export function designChoices() {
+  const kind = state.view.pictureKind;
+  if (isStats()) return { designs: STATS_DESIGNS, setting: 'statsDesign', fallback: 'night' };
+  if (!POSTERS[kind]) return { designs: FRAMES, setting: 'frameDesign', fallback: 'night' };
+  return {
+    designs: POSTERS[kind],
+    setting: `${kind}Design`,
+    fallback: Object.keys(POSTERS[kind])[0],
+  };
+}
+
 export const currentDesign = () => {
-  if (isStats()) return state.view.statsDesign || 'classic';
-  if (state.view.pictureKind === 'summary') return state.view.summaryDesign || 'classic';
-  return state.view.frameDesign || 'matchday';
+  const { setting, fallback } = designChoices();
+  return state.view[setting] || fallback;
 };
 
 function currentSubject() {

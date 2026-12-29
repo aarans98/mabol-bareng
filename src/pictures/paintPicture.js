@@ -1,23 +1,29 @@
 /* Entry point for drawing: photo (or a placeholder) underneath, see-through design on top. */
 import { drawCoverPhoto, photo } from './assets.js';
-import { paintMedal } from './medal.js';
 import { WIDTH, drawText, linearGradient } from './canvas.js';
 import { FRAMES } from './frames.js';
 import { paintPanel } from './panel.js';
 import { paintPlayerStats } from './playerStatsPicture.js';
 import { STRIP_HEIGHT, paintStatStrip } from './statStrips.js';
-import { paintSummary } from './summaryPicture.js';
-import { SUMMARY_DESIGNS } from './summaryStyles.js';
+import { POSTERS } from './posters.js';
+import { backdrop as nightBackdrop } from './night/theme.js';
+import { backdrop as weBackdrop } from './we/theme.js';
 
 /* distance from the foot of the picture to the middle of the stat strip */
 const STAT_CENTRE = 108;
+/* designs with a background of their own for pictures without a photo */
+const BACKDROPS = { night: nightBackdrop, we: weBackdrop };
 const POST_HEIGHT = 1350;
 const STORY_HEIGHT = 1920;
-const STORY_SAFE_AREA = { top: 170, bottom: 200 };
+/* room for Instagram's header only: footers sit close to the bottom edge */
+const STORY_SAFE_AREA = { top: 170, bottom: 0 };
 
-function paintPlaceholder(ctx, height, hasTable) {
-  ctx.fillStyle = linearGradient(ctx, 0, 0, 0, height, ['#8fa0c4', '#3d4a6b']);
-  ctx.fillRect(0, 0, WIDTH, height);
+function paintPlaceholder(ctx, height, hasTable, backdrop) {
+  if (backdrop) backdrop(ctx, height);
+  else {
+    ctx.fillStyle = linearGradient(ctx, 0, 0, 0, height, ['#8fa0c4', '#3d4a6b']);
+    ctx.fillRect(0, 0, WIDTH, height);
+  }
   if (hasTable) return;
   ctx.fillStyle = 'rgba(255,255,255,.35)';
   ctx.beginPath();
@@ -30,9 +36,10 @@ function paintPlaceholder(ctx, height, hasTable) {
 }
 
 /** What sits under the design: the user's photo, or a backdrop until one is added. */
-function paintBackground(ctx, height, subject) {
+function paintBackground(ctx, height, subject, backdrop) {
   if (photo.image) return drawCoverPhoto(ctx, height);
-  if (!subject.tiles) return paintPlaceholder(ctx, height, Boolean(subject.table));
+  if (!subject.tiles) return paintPlaceholder(ctx, height, Boolean(subject.table), backdrop);
+  if (backdrop) return backdrop(ctx, height);
   ctx.fillStyle = linearGradient(ctx, 0, 0, 0, height, ['#1d2f6e', '#060b1f']);
   ctx.fillRect(0, 0, WIDTH, height);
 }
@@ -47,11 +54,12 @@ export function paintPicture(canvas, subject, { design, isStory, isFrameOnly = f
   ctx.scale(scale, scale);
   ctx.imageSmoothingQuality = 'high';
 
-  if (subject.matches) {
-    const paint = SUMMARY_DESIGNS[design]?.draw || paintSummary;
-    return paint(ctx, WIDTH, height, subject, isFrameOnly, top, bottom);
+  if (subject.poster) {
+    const designs = POSTERS[subject.poster];
+    const { draw } = designs[design] || Object.values(designs)[0];
+    return draw(ctx, WIDTH, height, subject, isFrameOnly, top, bottom);
   }
-  if (!isFrameOnly) paintBackground(ctx, height, subject);
+  if (!isFrameOnly) paintBackground(ctx, height, subject, BACKDROPS[design]);
 
   /* the design is painted on its own layer, so it can be faded as one piece */
   const layer = document.createElement('canvas');
@@ -66,9 +74,9 @@ export function paintPicture(canvas, subject, { design, isStory, isFrameOnly = f
     /* a player's stats take a strip at the foot, so the frame's own text moves up for them */
     const badges = (subject.badges || []).filter((badge) => badge.isShown);
     const foot = badges.length ? bottom + STRIP_HEIGHT : bottom;
-    (FRAMES[design] || FRAMES.matchday).draw(layerCtx, WIDTH, height, subject, top, foot);
-    paintPanel(layerCtx, subject, top);
-    if (subject.medal) paintMedal(layerCtx, 250, top + 390);
+    const frame = FRAMES[design] || FRAMES.night;
+    frame.draw(layerCtx, WIDTH, height, subject, top, foot);
+    (frame.panel || paintPanel)(layerCtx, subject, top);
     paintStatStrip(layerCtx, design, badges, subject, height - bottom - STAT_CENTRE);
   }
   ctx.globalAlpha = 1 - photo.transparency;

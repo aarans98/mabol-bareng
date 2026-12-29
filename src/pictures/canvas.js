@@ -2,6 +2,7 @@
 export const WIDTH = 1080;
 
 export const FONTS = {
+  menu: "Verdana,'DejaVu Sans',Geneva,sans-serif",
   tall: "'Anton','Arial Narrow',sans-serif",
   comic: "'Bangers','Arial Narrow',sans-serif",
   hand: "'Permanent Marker',cursive",

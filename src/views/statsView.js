@@ -10,9 +10,10 @@ import { rankingCard } from './rankingCard.js';
 const LEADERBOARDS = {
   goals: 'Goals',
   assists: 'Assists',
+  contributions: 'Goals + assists',
   wins: 'Most wins',
   cleanSheets: 'Keeper clean sheets',
-  titles: 'Weekly titles',
+  titles: 'Monthly titles',
   motm: 'Player of the match',
 };
 
@@ -49,7 +50,7 @@ function teamHonours(matchdays) {
       (row) =>
         `<tr><td class="l">${teamBadge(row.team)}</td><td class="pts">${row.titles}</td><td>${row.wins}</td><td>${row.goalsFor}</td><td>${row.goalsAgainst}</td><td>${row.cleanSheets}</td></tr>`,
     );
-  return `<section class="card"><h2>Team honours</h2><div class="scroll"><table><tr><th class="l">Team</th><th>Weekly titles</th><th>Match wins</th><th>GF</th><th>GA</th><th>CS</th></tr>${rows.join('')}</table></div></section>`;
+  return `<section class="card"><h2>Team honours</h2><div class="scroll"><table><tr><th class="l">Team</th><th>Monthly titles</th><th>Match wins</th><th>GF</th><th>GA</th><th>CS</th></tr>${rows.join('')}</table></div></section>`;
 }
 
 export function statsView() {
@@ -71,5 +72,6 @@ export function statsView() {
   );
 
   return `<div class="chips">${tabs.join('')}${chip('statsSeason', 'all', 'All-time', view.statsSeason === 'all')}</div>
+  <button class="btn pri wide summary-btn" data-action="open-studio" data-kind="ranking">Get season leaders picture</button>
   ${teamHonours(matchdays)}<div class="grid">${leaders.join('')}</div>`;
 }

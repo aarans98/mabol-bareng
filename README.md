@@ -1,6 +1,6 @@
 # Liga Program Sehat
 
-A match centre for a community football league: results, tables, player stats and share pictures, with an admin panel. Plain HTML, CSS and JavaScript, no build step. **v0.1.0-beta**
+A match centre for a community football league: results, tables, player stats and share pictures, with an admin panel. Plain HTML, CSS and JavaScript, no build step. **v0.2.0-beta** ([release notes](CHANGELOG.md))
 
 ![One-minute preview](docs/preview.gif)
 
@@ -10,7 +10,7 @@ A match centre for a community football league: results, tables, player stats an
 
 - Matchdays, league tables, rankings and player profiles
 - Player of the Match each matchday
-- Share pictures: player frames and match summaries
+- Share pictures in UCL and WE designs: player frames, match summaries, standings and season leaders
 - Admin: matchday entry, players, private cash book
 - Excel report, including the cash flow
 
