@@ -44,6 +44,9 @@ export function paintNightStandings(ctx, width, height, info, isFrameOnly, safeT
   const tall = Math.min(170, room / info.rows.length);
   const start = top + 60 + (room - tall * info.rows.length) / 2;
   const headY = start - 18;
+  /* backing, so the corner streaks do not cross the headings */
+  ctx.fillStyle = COLORS.panel;
+  ctx.fillRect(LEFT, headY - 36, AREA, 50);
   text(ctx, 'POS', LEFT + 48, headY, 28);
   text(ctx, 'TEAM', LEFT + 190, headY, 28, { align: 'left' });
   for (const [name, , x] of NUMBERS) text(ctx, name, LEFT + x, headY, 28);
