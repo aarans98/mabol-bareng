@@ -70,7 +70,13 @@ const actions = {
     photo.image = null;
     photo.transparency = 0;
     resetPhotoPosition();
-    goTo('studio', { pictureKind: button.dataset.kind, subjectId: button.dataset.subject || '', isFrameOnly: false });
+    goTo('studio', {
+      pictureKind: button.dataset.kind,
+      subjectId: button.dataset.subject || '',
+      rankingSeason: state.view.screen === 'stats' ? state.view.statsSeason : 'all',
+      studioFrom: state.view.screen,
+      isFrameOnly: false,
+    });
   },
   'toggle-stat'(button) {
     const hidden = state.view.hiddenStats || [];
@@ -103,7 +109,7 @@ const actions = {
     const { view } = state;
     if (view.screen === 'match') view.screen = view.matchOpenedFrom || 'matches';
     else if (view.screen === 'studio') {
-      view.screen = view.pictureKind === 'player-stats' ? 'profile' : 'matches';
+      view.screen = view.studioFrom || 'matches';
     } else view.screen = view.returnScreen || 'matches';
     view.matchOpenedFrom = null;
     render();
@@ -142,7 +148,7 @@ function changeSetting(button) {
   const { set: setting, value } = button.dataset;
   if (setting === 'dayIndex') return selectDay(Number(value));
   state.view[setting] = value;
-  if (['frameDesign', 'statsDesign', 'summaryDesign'].includes(setting)) {
+  if (setting.endsWith('Design')) {
     /* redraw only the preview, so the design strip keeps its scroll position */
     for (const option of button.parentNode.querySelectorAll('button')) {
       option.classList.toggle('on', option === button);

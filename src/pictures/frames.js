@@ -3,12 +3,16 @@
    safeTop and safeBottom keep text clear of Instagram's story buttons.
    info: { kicker, name, team, hero, heroLabel, week } */
 import { ART_FRAMES } from './artFrames.js';
+import { NIGHT_FRAME } from './night/frame.js';
+import { WE_FRAME } from './we/frame.js';
 import { drawCrest } from './assets.js';
 import { drawText, fade, football, polygon, roundRect, seededRandom, star } from './canvas.js';
 
 const teamLine = (info) => `${info.teamTitle.toUpperCase()}  •  ${info.week.toUpperCase()}`;
 
 export const FRAMES = {
+  night: NIGHT_FRAME,
+  we: WE_FRAME,
   matchday: {
     label: 'Matchday',
     draw(ctx, width, height, info, safeTop, safeBottom) {

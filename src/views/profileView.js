@@ -56,7 +56,7 @@ function historyDay(player, matchday) {
   const matches = matchday.matches.map((match, i) =>
     match.played && playsIn(match, team) ? historyMatch(player, team, match, dayIndex, i) : '',
   );
-  return `<div class="hday"><h3>${crest(team)}<span>${escapeHtml(matchdayLabel(state.league, matchday))} · ${formatDate(matchday.date)}<small>${teamTitle(team)}${isChampion ? ' · Champions of the week' : ''}${motmOf(matchday) === player.id ? ' · ⭐ Player of the match' : ''}</small></span></h3>${matches.join('')}</div>`;
+  return `<div class="hday"><h3>${crest(team)}<span>${escapeHtml(matchdayLabel(state.league, matchday))} · ${formatDate(matchday.date)}<small>${teamTitle(team)}${isChampion ? ' · Champions of the month' : ''}${motmOf(matchday) === player.id ? ' · ⭐ Player of the match' : ''}</small></span></h3>${matches.join('')}</div>`;
 }
 
 export function profileView() {
@@ -72,7 +72,7 @@ export function profileView() {
     ['Goals', totals.goals],
     ['Assists', totals.assists],
     ['Wins', totals.wins],
-    ['Weekly titles', totals.titles],
+    ['Monthly titles', totals.titles],
     ['⭐ Player of the match', totals.motm],
     ...(player.gk ? [['Clean sheets', totals.cleanSheets]] : []),
   ];

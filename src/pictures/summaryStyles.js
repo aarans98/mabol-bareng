@@ -5,7 +5,7 @@ import { drawText, football, linearGradient, polygon, roundRect } from './canvas
 
 const title = (info) =>
   info.headline ? info.headline.toUpperCase() : `${info.week.split(' • ')[0].toUpperCase()}`;
-const longDate = (info) =>
+export const longDate = (info) =>
   toDate(info.date).toLocaleDateString('id-ID', {
     weekday: 'long',
     day: 'numeric',
@@ -27,7 +27,7 @@ function backdrop(ctx, width, height, colors, rgb) {
  * Shares the space below the header between the matches, two columns when there are many.
  * draw(match) paints one match into a box `cell` wide with its top left at 0,0.
  */
-function layout(ctx, info, { width, top, bottom, cell, base, line }, draw) {
+export function layout(ctx, info, { width, top, bottom, cell, base, line, columns: fixed }, draw) {
   ctx.font = "700 28px 'Barlow Condensed', sans-serif";
   const wrap = (list) =>
     list.reduce((lines, name) => {
@@ -44,7 +44,7 @@ function layout(ctx, info, { width, top, bottom, cell, base, line }, draw) {
     awayLines: wrap(match.awayGoals),
   }));
   const size = (match) => base + Math.max(match.homeLines.length, match.awayLines.length) * line;
-  const columns = rows.length > 8 ? 2 : 1;
+  const columns = fixed || (rows.length > 8 ? 2 : 1);
   const perColumn = Math.ceil(rows.length / columns);
   const groups = Array.from({ length: columns }, (_, i) =>
     rows.slice(i * perColumn, (i + 1) * perColumn),
@@ -66,7 +66,7 @@ function layout(ctx, info, { width, top, bottom, cell, base, line }, draw) {
   });
 }
 
-function scorerLines(ctx, lines, x, y, align, color) {
+export function scorerLines(ctx, lines, x, y, align, color) {
   lines.forEach((text, n) =>
     drawText(ctx, text, x, y + n * 30, 28, {
       font: 'condensed',
@@ -190,7 +190,6 @@ function paintPitch(ctx, width, height, info, isFrameOnly, safeTop, safeBottom) 
 }
 
 export const SUMMARY_DESIGNS = {
-  classic: { label: 'Original' },
   scoreboard: { label: 'Scoreboard', draw: paintScoreboard },
   pitch: { label: 'Pitch', draw: paintPitch },
 };

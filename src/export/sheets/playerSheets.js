@@ -128,7 +128,7 @@ export function playerSheets(league) {
         'Goals',
         'Assists',
         'Wins',
-        'Champions of the week',
+        'Champions of the month',
         'Player of the match',
       ],
       rows: history,

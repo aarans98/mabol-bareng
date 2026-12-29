@@ -13,6 +13,20 @@ const CREAM = '#fff6e4';
 const caption = (badge) => `${badge.value} ${badge.label.toUpperCase()}`;
 
 const STRIPS = {
+  we(ctx, { badge, x, y }) {
+    roundRect(ctx, x - 140, y - 40, 280, 80, 8, '#e4e5e8', '#2b2e36', 4);
+    const style = { font: 'menu', color: '#16181d' };
+    drawText(ctx, badge.label, x - 120, y + 10, 26, { ...style, align: 'left', maxWidth: 180 });
+    drawText(ctx, badge.value, x + 118, y + 14, 38, { ...style, weight: 700, align: 'right' });
+  },
+  night(ctx, { badge, x, y }) {
+    roundRect(ctx, x - 135, y - 46, 270, 96, 14, '#1f37f0');
+    drawText(ctx, caption(badge), x, y + 18, 52, {
+      font: 'condensed',
+      weight: 900,
+      maxWidth: 240,
+    });
+  },
   /* broadcast scoreboard: big figures split by thin rules */
   matchday(ctx, { badge, index, x, y, info }) {
     drawText(ctx, badge.value, x, y + 16, 88, { font: 'condensed', weight: 900 });

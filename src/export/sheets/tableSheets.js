@@ -1,4 +1,4 @@
-/* Weekly, monthly and season tables. */
+/* Matchday, monthly and season tables. */
 import { isTournament, monthKeyOf, yearOf } from '../../domain/league.js';
 import { buildStandings, goalDifference } from '../../domain/standings.js';
 import { TABLE_HEADINGS, finishedDays, nameOf, numberOf, monthName, groupBy } from './shared.js';
@@ -26,7 +26,7 @@ export function tableSheets(league) {
 
   return [
     {
-      name: 'Weekly tables',
+      name: 'Matchday tables',
       head: ['Date', 'Matchday', ...TABLE_HEADINGS],
       rows: standingsPerPeriod(
         (day) => day.date,

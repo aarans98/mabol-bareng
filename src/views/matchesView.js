@@ -29,7 +29,7 @@ function championCard(matchday) {
     (row) =>
       `<div class="champ">${crest(row.team)}<div><b>${teamTitle(row.team)}</b><small>${row.points} pts · ${row.won} wins · ${matchday.teams[row.team].map(escapedPlayerName).join(', ')}</small></div></div>`,
   );
-  return `<section class="card"><h2>${isTournament(matchday) ? 'Tournament champion' : 'Champion of the week'}</h2>${winners.join('')}<div class="share"><b>Make a picture to share</b><div>${shareButton('champion', 'Champion team')}${shareButton('player', 'My matchday')}${shareButton('month', 'Monthly table')}</div></div></section>`;
+  return `<section class="card"><h2>${isTournament(matchday) ? 'Tournament champion' : 'Champion of the month'}</h2>${winners.join('')}<div class="share"><b>Make a picture to share</b><div>${shareButton('champion', 'Champion team')}${shareButton('player', 'My matchday')}${shareButton('month', 'Monthly table')}</div></div></section>`;
 }
 
 function fixtureRow(match, index) {
@@ -51,5 +51,5 @@ export function matchesView() {
     rankingCard({ title, stats, metric, listId, limit: 3, canShare: true });
 
   return `${matchdayBar()}${nextMatchday()}<div class="grid"><div>${championCard(matchday)}${motmCard(matchday)}<section class="card"><h2>Matches</h2>${matchday.matches.map(fixtureRow).join('')}</section></div>
-  <div><button class="btn pri wide summary-btn" data-action="open-studio" data-kind="summary">Get match summary picture</button>${standingsCard(matchday, false)}${weekly('Top scorers this week', 'goals', 'weekGoals')}${weekly('Top assists this week', 'assists', 'weekAssists')}</div></div>`;
+  <div><button class="btn pri wide summary-btn" data-action="open-studio" data-kind="summary">Get match summary picture</button>${standingsCard(matchday, false)}${weekly('Top scorers this month', 'goals', 'weekGoals')}${weekly('Top assists this month', 'assists', 'weekAssists')}</div></div>`;
 }
