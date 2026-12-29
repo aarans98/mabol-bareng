@@ -1,0 +1,212 @@
+.admin,
+.login {
+  max-width: 560px;
+  margin-inline: auto;
+}
+.admin label,
+.login label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.admin h3 {
+  margin: 0 0 4px;
+  font: 700 20px var(--display);
+  text-transform: uppercase;
+}
+.login summary {
+  cursor: pointer;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.status {
+  display: flex;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background: var(--card);
+  border-left: 5px solid var(--win);
+  font-weight: 600;
+}
+.status.dirty {
+  border-color: var(--accent);
+}
+.seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--card);
+  border-radius: 8px;
+  padding: 4px;
+  margin-bottom: 14px;
+}
+.seg button {
+  border: 0;
+  background: none;
+  color: var(--mut);
+  padding: 10px;
+  border-radius: 6px;
+  font: 700 17px var(--display);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.seg button.on {
+  background: var(--navy2);
+  color: #fff;
+}
+summary.head {
+  padding: 14px;
+  font: 700 18px var(--display);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.people .chip {
+  min-height: 40px;
+}
+.fixtures {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.fx {
+  background: var(--card);
+  color: var(--ink);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  padding: 8px 2px;
+  cursor: pointer;
+}
+.fx.on {
+  border-color: var(--accent);
+}
+.fx small {
+  display: block;
+}
+.fx span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+}
+.goalbtn {
+  min-height: 58px;
+  font: 700 19px var(--display);
+  text-transform: uppercase;
+}
+.squads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 14px;
+}
+.squads > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+/* very narrow phones: the three tabs share the width evenly */
+@media (max-width: 360px) {
+  .seg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .seg button {
+    padding-inline: 2px;
+    font-size: 15px;
+  }
+}
+/* very narrow phones: five navigation tabs and three fixtures per row still need to fit */
+@media (max-width: 360px) {
+  .wrap nav {
+    gap: 4px;
+  }
+  .wrap nav button {
+    flex: 1 0 auto;
+    padding-inline: 0;
+    font-size: 13px;
+  }
+  .fixtures {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .fx span {
+    gap: 2px;
+    white-space: nowrap;
+  }
+  .fx .crest {
+    height: 18px;
+  }
+}
+/* date and matchday pickers fill their card evenly; iOS needs appearance reset for dates */
+.admin .date-field,
+.admin #day {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+}
+.admin .date-field {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 44px;
+  text-align: left;
+}
+.admin .date-field::-webkit-date-and-time-value {
+  text-align: left;
+}
+/* player picker for a new matchday */
+.admin .search {
+  width: 100%;
+}
+.player-group h4 {
+  margin: 14px 0 0;
+  font: 700 16px var(--display);
+  text-transform: uppercase;
+}
+.player-group h4 small {
+  font: 400 13px var(--body);
+  text-transform: none;
+  margin-left: 6px;
+}
+/* shield, name and Remove on one line; the icon choice sits under the name */
+.team-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 8px;
+  margin-bottom: 14px;
+}
+.team-row .team-icon {
+  grid-column: 2;
+  grid-row: 2;
+}
+.team-row .btn {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.roster-item[hidden] { display: none; }
+#roster-search ~ .chips { flex-wrap: wrap; margin: 10px 0 0; padding: 0; }
+
+/* cash tab */
+.cash-form label { display: block; margin: 8px 0 4px; }
+.cash-form input, .cash-form select { width: 100%; }
+.cash-form .btn { margin-top: 12px; }
+.balance { margin: 4px 0 0; padding: 0; font-size: 34px; }
+.cash-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; border-top: 1px solid var(--line); }
+.cash-row > div:first-child { flex: 1; min-width: 150px; }
+.cash-row .in { color: var(--win); }
+.cash-row .out { color: var(--loss); }
+.cash-row.voided > div, .cash-row.voided > strong { opacity: .55; }
+.cash-row.voided > strong { text-decoration: line-through; }
+.void-form { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.void-form input { flex: 1; min-width: 160px; }
+.balance { text-transform: none; }

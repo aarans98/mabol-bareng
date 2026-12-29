@@ -1,0 +1,170 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.4 var(--body);
+  font-variant-numeric: tabular-nums;
+}
+.wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+header {
+  background: linear-gradient(120deg, var(--navy), var(--navy2));
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+}
+.brand .logo {
+  height: 46px;
+  width: auto;
+}
+h1 {
+  font: 700 26px/1 var(--display);
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.brand small {
+  color: #b9c4e6;
+  display: block;
+}
+nav {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+  overflow-x: auto;
+}
+nav button {
+  background: none;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  color: #b9c4e6;
+  font: 600 17px var(--display);
+  text-transform: uppercase;
+  padding: 10px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  flex: 1;
+}
+nav button.on {
+  color: #fff;
+  border-color: var(--accent);
+}
+@media (min-width: 780px) {
+  nav button {
+    flex: 0;
+    padding-inline: 16px;
+  }
+}
+@media (max-width: 779px) {
+  nav {
+    gap: 0;
+  }
+  nav button {
+    font-size: 15px;
+    padding-inline: 2px;
+    min-width: 0;
+  }
+}
+/* "main.wrap", because .wrap's own padding would otherwise cancel these */
+main.wrap {
+  padding-top: 16px;
+  padding-bottom: 40px;
+}
+h2 {
+  font: 700 20px/1.1 var(--display);
+  text-transform: uppercase;
+  margin: 0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line);
+}
+h2 small {
+  font: 400 13px var(--body);
+  text-transform: none;
+  color: var(--mut);
+  margin-left: 6px;
+}
+small,
+.mut {
+  color: var(--mut);
+}
+button,
+select,
+input {
+  font: inherit;
+  max-width: 100%;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+footer {
+  text-align: center;
+  padding-bottom: 32px;
+}
+#adminlink {
+  background: none;
+  border: 0;
+  color: var(--mut);
+  text-decoration: underline;
+  padding: 12px;
+  cursor: pointer;
+}
+
+.credit {
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+/* press feedback: everything that can be tapped dips while the finger is on it */
+button,
+summary {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s ease,
+    filter 0.12s ease;
+}
+button:not(:disabled):active,
+summary:active {
+  transform: scale(0.96);
+  filter: brightness(0.88);
+}
+/* a new screen slides in, so a tap that changes screens is seen to do something */
+#app.enter {
+  animation: screen-in 0.22s ease-out;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button,
+  summary {
+    transition: none;
+  }
+  button:not(:disabled):active,
+  summary:active {
+    transform: none;
+  }
+  #app.enter {
+    animation: none;
+  }
+}
+footer [data-action="demo"] { background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }

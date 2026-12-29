@@ -1,0 +1,335 @@
+.card {
+  background: var(--card);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px #0b1d4a14;
+}
+.pad {
+  padding: 12px 14px;
+}
+.grid {
+  display: grid;
+  gap: 0 16px;
+}
+@media (min-width: 780px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.row > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+}
+.chip {
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  border-radius: 20px;
+  padding: 7px 14px;
+  white-space: nowrap;
+  cursor: pointer;
+  font: 500 14px var(--body);
+}
+.chip.on {
+  background: var(--ink);
+  color: var(--card);
+  border-color: var(--ink);
+}
+.chips.pad {
+  padding: 10px 12px;
+}
+.btn,
+select,
+input:not([type='checkbox']) {
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 9px 12px;
+  min-height: 42px;
+}
+.btn {
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn.pri,
+.pri {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #fff;
+}
+.wide {
+  width: 100%;
+}
+.btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.danger {
+  color: var(--loss);
+}
+.small {
+  margin-left: auto;
+  min-height: 34px;
+  padding: 4px 10px;
+}
+.more {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: none;
+  color: var(--ink);
+  font-weight: 600;
+  padding: 12px;
+  cursor: pointer;
+}
+.filebtn {
+  position: relative;
+  text-align: center;
+}
+.filebtn input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.filebtn:focus-within {
+  outline: 3px solid var(--accent);
+}
+#toast {
+  position: fixed;
+  bottom: 20px;
+  left: 16px;
+  right: 16px;
+  text-align: center;
+  pointer-events: none;
+  z-index: 9;
+}
+#toast span {
+  background: var(--ink);
+  color: var(--card);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+.crest {
+  width: auto;
+  height: 30px;
+  flex: none;
+  object-fit: contain;
+}
+.big .crest {
+  width: auto;
+  height: 72px;
+}
+.champ .crest {
+  width: auto;
+  height: 58px;
+}
+.scroll {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  padding: 9px 4px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+}
+th {
+  font: 600 13px var(--display);
+  text-transform: uppercase;
+  color: var(--mut);
+}
+td.l,
+th.l {
+  text-align: left;
+}
+td:first-child,
+th:first-child {
+  padding-left: 12px;
+}
+td:last-child,
+th:last-child {
+  padding-right: 12px;
+}
+tr:last-child td {
+  border: 0;
+}
+.pts {
+  font: 700 18px var(--display);
+}
+tr.top td:first-child {
+  box-shadow: inset 4px 0 var(--accent);
+}
+.team {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+h2 .team {
+  vertical-align: middle;
+}
+/* crest, team name and "squad" sit on one line */
+h2:has(> .team) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.form {
+  display: inline-flex;
+  gap: 3px;
+}
+.form i {
+  font: 700 11px/18px var(--body);
+  font-style: normal;
+  width: 18px;
+  border-radius: 4px;
+  color: #fff;
+  background: var(--draw);
+}
+.form .W {
+  background: var(--win);
+}
+.form .L {
+  background: var(--loss);
+}
+.form i {
+  text-align: center;
+}
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.rank:last-child {
+  border: 0;
+}
+.rank em {
+  font: 700 18px var(--display);
+  font-style: normal;
+  color: var(--mut);
+  width: 18px;
+}
+.rank strong {
+  margin-left: auto;
+  font: 700 24px var(--display);
+}
+.rank.first {
+  background: linear-gradient(90deg, #ff4d2e1c, transparent);
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: var(--navy2);
+  color: #fff;
+  font: 700 15px var(--display);
+  flex: none;
+}
+button.name {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: inherit;
+  font: 600 15px var(--body);
+  text-align: left;
+  cursor: pointer;
+}
+button.name:hover {
+  text-decoration: underline;
+}
+.tap {
+  cursor: pointer;
+}
+.tap:active {
+  background: rgba(29, 78, 216, 0.14);
+}
+.go {
+  color: #2f6bff;
+  font: 700 24px/1 var(--body);
+  margin-left: auto;
+}
+.rank strong + .go {
+  margin-left: 0;
+}
+.share {
+  border-top: 1px solid var(--line);
+  padding: 12px;
+}
+.share > b {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.share > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.share-btn {
+  flex: 1 1 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid rgba(29, 78, 216, 0.3);
+  border-radius: 22px;
+  background: rgba(29, 78, 216, 0.1);
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+.share-btn svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  color: #2f6bff;
+}
+/* tournament teams: an animal shield, sized like the club crests (height follows the shape) */
+.crest.crest-custom {
+  flex: none;
+}
+/* a tournament has more games than fit as a form guide on a phone */
+@media (max-width: 600px) {
+  .many-teams .form-cell {
+    display: none;
+  }
+}
+
+/* player of the match */
+.motm-card h2 { color: inherit; }
+.motm { display: flex; align-items: center; gap: 10px; padding: 10px 14px; flex-wrap: wrap; }
+.motm + .motm { border-top: 1px solid rgba(128, 128, 128, .25); }
+.motm > div:nth-child(2) { flex: 1; min-width: 140px; }
+.motm small { display: block; }
+.motm .share-btn { flex: none; width: auto; }
+.motm-card .tiles { grid-template-columns: repeat(auto-fit, minmax(64px, 1fr)); }
+
+/* confirmation box */
+.confirm { width: min(360px, calc(100% - 32px)); border: 0; border-radius: 16px; padding: 20px; background: var(--card); color: var(--ink); }
+.confirm::backdrop { background: rgba(5, 9, 22, .6); }
+.confirm h3 { margin: 0 0 8px; }

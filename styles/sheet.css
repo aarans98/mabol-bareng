@@ -1,0 +1,158 @@
+/* team row in the table, and the bottom sheet it opens */
+.team-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.team-button .go {
+  margin: 0;
+  font-size: 20px;
+}
+.sheet {
+  width: min(520px, 100%);
+  max-width: 100%;
+  max-height: 85vh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 16px 16px 0 0;
+  background: var(--card);
+  color: var(--ink);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet::backdrop {
+  background: rgba(6, 11, 31, 0.6);
+}
+.sheet-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  background: linear-gradient(120deg, var(--navy), var(--navy2));
+  color: #fff;
+}
+.sheet-head .crest {
+  height: 46px;
+}
+.sheet-head h3 {
+  margin: 0;
+  font: 700 26px/1.1 var(--display);
+  text-transform: uppercase;
+}
+.sheet-head small {
+  color: #b9c4e6;
+}
+/* the icon looks small, but the tap area stays finger sized */
+.sheet-close {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  margin: -6px -6px 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: #b9c4e6;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.sheet-close::before,
+.sheet-close::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.sheet-close::after {
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.sheet:focus {
+  outline: none;
+}
+/* keyboard users still see where they are, as a soft white ring instead of the accent colour */
+.sheet-close:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.6);
+}
+.sheet .tiles {
+  grid-template-columns: repeat(4, 1fr);
+}
+.sheet .tiles b {
+  font-size: 26px;
+}
+.sheet h4 {
+  margin: 0;
+  padding: 10px 14px 2px;
+  font: 600 13px var(--body);
+  color: var(--mut);
+}
+.sheet-match {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sheet-match small {
+  display: block;
+}
+/* phones: tighter cells so the whole table, form guide included, fits without sideways scrolling */
+@media (max-width: 440px) {
+  .scroll th,
+  .scroll td {
+    padding-inline: 2px;
+  }
+  .scroll td:first-child,
+  .scroll th:first-child {
+    padding-left: 8px;
+  }
+  .scroll td:last-child,
+  .scroll th:last-child {
+    padding-right: 6px;
+  }
+  .scroll .team {
+    gap: 4px;
+  }
+  .scroll .team .crest {
+    height: 24px;
+  }
+  .team-button {
+    gap: 2px;
+  }
+  .team-button .go {
+    font-size: 17px;
+  }
+  .scroll .form {
+    gap: 2px;
+  }
+  .scroll .form i {
+    width: 15px;
+    line-height: 16px;
+  }
+}
+/* very narrow phones: drop the form guide (tapping a team shows the same results) */
+@media (max-width: 360px) {
+  .scroll .form-cell {
+    display: none;
+  }
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://api.github.com data: blob:; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liga Program Sehat</title>
+<link rel="icon" href="assets/icons/program.png">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:ital,wght@0,600;0,700;0,900;1,900&family=Anton&family=Bangers&family=Permanent+Marker&family=Cinzel:wght@900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles/tokens.css">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/screens.css">
+<link rel="stylesheet" href="styles/studio.css">
+<link rel="stylesheet" href="styles/admin.css">
+<link rel="stylesheet" href="styles/sheet.css">
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><img class="logo" src="assets/icons/program.png" alt="Program Sehat logo"><div><h1>Liga Program Sehat</h1><small id="sub"></small></div></div>
+  <nav id="nav"></nav>
+</div></header>
+<main id="app" class="wrap"></main>
+<footer class="wrap"><button id="adminlink">Admin sign in</button> <button data-action="demo">Show demo data</button><p class="credit">Animal icons from <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a>, CC BY 3.0</p></footer>
+<dialog id="sheet" class="sheet" tabindex="-1" aria-labelledby="sheet-title"></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

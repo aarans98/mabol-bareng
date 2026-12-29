@@ -1,0 +1,83 @@
+.checker {
+  background: repeating-conic-gradient(#7a8095 0 25%, #8b91a5 0 50%) 0 0/24px 24px;
+}
+.studio {
+  max-width: 520px;
+  margin: auto;
+}
+.studio select {
+  width: 100%;
+  margin-bottom: 8px;
+}
+.format {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.studio #preview {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 44vh;
+  margin: 0 auto 10px;
+}
+.studio #preview.has-photo {
+  cursor: grab;
+  touch-action: none;
+}
+.photo-only,
+.photo-hint {
+  display: none;
+  font-size: 13px;
+  text-align: center;
+}
+.studio:has(#preview.has-photo) .photo-only,
+.studio:has(#preview.has-photo) .photo-hint {
+  display: block;
+}
+.photo-hint .link {
+  border: 0;
+  background: none;
+  padding: 4px 8px;
+  color: #2f6bff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 0 10px;
+}
+.strip button {
+  flex: 0 0 72px;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  padding: 2px;
+  cursor: pointer;
+}
+.strip button.on {
+  border-color: var(--accent);
+}
+.strip canvas {
+  width: 100%;
+  display: block;
+  border-radius: 5px;
+}
+.strip span {
+  font: 600 12px var(--body);
+}
+.studio .filebtn {
+  display: block;
+  text-align: center;
+  margin-bottom: 8px;
+}
+.studio .wide {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+}
