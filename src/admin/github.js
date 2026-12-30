@@ -9,7 +9,7 @@ import { state, storage } from '../state/store.js';
 import { render } from '../state/renderer.js';
 import { showToast } from '../ui/toast.js';
 
-export const BASE_VERSION_KEY = 'liga-sehat-base-v2';
+const BASE_VERSION_KEY = 'liga-sehat-base-v2';
 
 /** From config/site.js, or else from the site address https://OWNER.github.io/REPO/ */
 export const REPOSITORY = (() => {

@@ -28,6 +28,12 @@ const isValidMatchday = (matchday) => {
   );
 };
 
+const isValidCash = (cash) =>
+  cash === undefined || (Array.isArray(cash) && cash.every(isValidEntry));
+
+const isValidVault = (vault) =>
+  vault === undefined || ['salt', 'iv', 'data'].every((key) => typeof vault[key] === 'string');
+
 /** Guards data that comes from storage, the network or an imported file. */
 export const isValidLeague = (league) =>
   Boolean(league) &&
@@ -35,6 +41,5 @@ export const isValidLeague = (league) =>
   Array.isArray(league.days) &&
   league.players.every((player) => /^\w+$/.test(player.id)) &&
   league.days.every(isValidMatchday) &&
-  (league.cash === undefined || (Array.isArray(league.cash) && league.cash.every(isValidEntry))) &&
-  (league.cashVault === undefined ||
-    ['salt', 'iv', 'data'].every((key) => typeof league.cashVault[key] === 'string'));
+  isValidCash(league.cash) &&
+  isValidVault(league.cashVault);

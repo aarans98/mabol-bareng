@@ -29,7 +29,7 @@ function entryForm() {
   <label for="cash-type">Type</label><select id="cash-type">${option('in', 'Cash in')}${option('out', 'Cash out')}</select>
   <label for="cash-amount">Amount (Rp)</label><input id="cash-amount" inputmode="numeric" placeholder="50.000" value="${value('amount')}">
   <label for="cash-note">What is it for?</label><input id="cash-note" maxlength="120" placeholder="Field rental" value="${value('note')}">
-  <label for="cash-date">Date</label><input type="date" id="cash-date" value="${value('date', today())}">
+  <label for="cash-date">Date</label><input type="date" id="cash-date" class="date-field" value="${value('date', today())}">
   <label for="cash-by">Recorded by</label><input id="cash-by" maxlength="40" placeholder="Your name" value="${value('by')}">
   <button class="btn pri wide" data-admin="addCash">Add transaction</button></div></details>`;
 }

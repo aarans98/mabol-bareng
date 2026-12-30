@@ -1,6 +1,6 @@
-/* The rankings table: league standings and the month's table share these rows. */
+/* The rankings table: league standings for a matchday or a month. */
 import { drawCrest } from '../assets.js';
-import { roundRect } from '../canvas.js';
+import { drawBox } from '../canvas.js';
 import {
   AREA,
   LEFT,
@@ -37,7 +37,7 @@ function paintTeam(ctx, team, index, top, tall) {
     ctx.fillRect(FIRST + n * COLUMN, top, COLUMN, tall - 4);
   }
   cell('—', LEFT + 24);
-  roundRect(ctx, LEFT + 50, middle - 30, 56, 60, 14, '#fff', '#2b2e36', 4);
+  drawBox(ctx, LEFT + 50, middle - 30, 56, 60, '#fff', '#2b2e36', 4);
   text(ctx, index + 1, LEFT + 78, middle + 11, 30, { weight: 700 });
   drawCrest(ctx, team.team, LEFT + 158, middle - 2, Math.min(86, tall * 0.74));
   cell(team.title, LEFT + 208, { align: 'left', maxWidth: FIRST - LEFT - 216 });
@@ -47,7 +47,7 @@ function paintTeam(ctx, team, index, top, tall) {
 }
 
 /** Column names and one row per team, starting at `top`. */
-export function paintTeamRows(ctx, teams, top, tall) {
+function paintTeamRows(ctx, teams, top, tall) {
   caption(ctx, LEFT, top, AREA, HEAD);
   const white = { color: '#fff', weight: 700 };
   text(ctx, 'Team', LEFT + 208, top + 41, 30, { ...white, align: 'left' });

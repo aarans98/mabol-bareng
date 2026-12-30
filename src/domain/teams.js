@@ -19,7 +19,7 @@ export const CUSTOM_COLORS = [
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = CUSTOM_COLORS.length;
 
-export const isStandardTeam = (id) => TEAMS.includes(id);
+const isStandardTeam = (id) => TEAMS.includes(id);
 
 /** Built from the name, so the same team adds up across tournament days. */
 export const customTeamId = (name) =>

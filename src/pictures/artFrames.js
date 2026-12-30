@@ -3,8 +3,8 @@
 import { drawCrest } from './assets.js';
 import { drawText, linearGradient, polygon, seededRandom } from './canvas.js';
 
-const NAVY = '#0b1238';
-const CREAM = '#fff6e4';
+export const NAVY = '#0b1238';
+export const CREAM = '#fff6e4';
 
 /** Blends two #rrggbb (or #rgb) colours; amount 0 gives the first. */
 function mix(from, to, amount) {
@@ -25,7 +25,7 @@ const curvePoint = ([a, b, c], t) =>
   [0, 1].map((axis) => (1 - t) ** 2 * a[axis] + 2 * (1 - t) * t * b[axis] + t ** 2 * c[axis]);
 
 /** A dry brush stroke along a curve: many uneven bristles with ragged ends. */
-function brushStroke(ctx, random, curve, width, color, alpha = 1) {
+export function brushStroke(ctx, random, curve, width, color, alpha = 1) {
   const [start, , end] = curve;
   const length = Math.hypot(end[0] - start[0], end[1] - start[1]);
   const normal = [-(end[1] - start[1]) / length, (end[0] - start[0]) / length];
@@ -55,7 +55,7 @@ function brushStroke(ctx, random, curve, width, color, alpha = 1) {
   ctx.restore();
 }
 
-function splatter(ctx, random, x, y, spread, color, drops = 40) {
+export function splatter(ctx, random, x, y, spread, color, drops = 40) {
   ctx.fillStyle = color;
   for (let i = 0; i < drops; i++) {
     const angle = random() * Math.PI * 2;
@@ -263,7 +263,7 @@ const paint = {
 /* ----- broken stained glass ----- */
 
 /** Irregular ring of triangles between the picture edge and a jagged inner outline. */
-function glassBorder(ctx, random, width, height, depth, colors) {
+export function glassBorder(ctx, random, width, height, depth, colors) {
   const jitter = (amount) => (random() - 0.5) * amount;
   const sides = [
     { length: width, deep: depth.top, outer: (s) => [s, 0], inward: [0, 1] },

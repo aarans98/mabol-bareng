@@ -42,10 +42,7 @@ function historyMatch(player, team, match, dayIndex, matchIndex) {
   const result = resultFor(match, team);
   const goals = match.goals.filter((goal) => goal.scorer === player.id).length;
   const assists = match.goals.filter((goal) => goal.assist === player.id).length;
-  const contribution = [
-    plural(goals, 'goal'),
-    plural(assists, 'assist'),
-  ].filter(Boolean);
+  const contribution = [plural(goals, 'goal'), plural(assists, 'assist')].filter(Boolean);
   return `<button class="hmatch" data-history-match="${dayIndex}:${matchIndex}"><span class="form"><i class="${result}">${result}</i></span><span>${countGoals(match, team)} - ${countGoals(match, opponent)} vs ${teamName(opponent)}</span><em>${contribution.join(', ')}</em></button>`;
 }
 
@@ -59,15 +56,8 @@ function historyDay(player, matchday) {
   return `<div class="hday"><h3>${crest(team)}<span>${escapeHtml(matchdayLabel(state.league, matchday))} · ${formatDate(matchday.date)}<small>${teamTitle(team)}${isChampion ? ' · Champions of the month' : ''}${motmOf(matchday) === player.id ? ' · ⭐ Player of the match' : ''}</small></span></h3>${matches.join('')}</div>`;
 }
 
-export function profileView() {
-  const { league, view } = state;
-  const player = findPlayer(league, view.playerId);
-  if (!player) return emptyLeague();
-
-  const season = view.profileSeason || 'all';
-  const matchdays = matchdaysInSeason(league, season);
-  const totals = statsFor(player, matchdays);
-  const tiles = [
+function tiles(player, totals) {
+  const list = [
     ['Matches', totals.played],
     ['Goals', totals.goals],
     ['Assists', totals.assists],
@@ -76,29 +66,55 @@ export function profileView() {
     ['⭐ Player of the match', totals.motm],
     ...(player.gk ? [['Clean sheets', totals.cleanSheets]] : []),
   ];
-  const played = matchdays
-    .filter((matchday) => hasResults(matchday) && teamOfPlayer(matchday, player.id))
-    .reverse();
-  const visible = view.showFullHistory ? played : played.slice(0, HISTORY_PREVIEW);
-  const history = visible.map((matchday) => historyDay(player, matchday)).join('');
-  const details = [
+  return list.map(([label, value]) => `<div><b>${value}</b><small>${label}</small></div>`).join('');
+}
+
+/** "Nickname · Goalkeeper · #10" under the player's name. */
+function details(player, totals) {
+  return [
     player.nickname && escapeHtml(player.nickname),
     player.gk ? 'Goalkeeper' : 'Field player',
     player.position && escapeHtml(player.position),
     player.number && `#${escapeHtml(player.number)}`,
     totals.motm && `⭐ Player of the match ×${totals.motm}`,
-  ];
-  const seasonChips = ['all', ...listSeasons(league)].map((year) =>
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+function summaryCard(player, totals, season) {
+  const seasonChips = ['all', ...listSeasons(state.league)].map((year) =>
     chip('profileSeason', year, year === 'all' ? 'All time' : year, year === season),
   );
+  return `<section class="card"><div class="hero">${avatar(player)}<div><h2>${escapeHtml(player.name)}</h2><small>${details(player, totals)}</small></div></div>
+  <div class="chips pad">${seasonChips.join('')}</div>
+  <div class="share"><div>${shareButton('player-stats', 'Make stats picture')}</div></div><div class="tiles">${tiles(player, totals)}</div></section>`;
+}
+
+function historyCard(player, matchdays) {
+  const { showFullHistory } = state.view;
+  const played = matchdays
+    .filter((matchday) => hasResults(matchday) && teamOfPlayer(matchday, player.id))
+    .reverse();
+  const visible = showFullHistory ? played : played.slice(0, HISTORY_PREVIEW);
+  const history = visible.map((matchday) => historyDay(player, matchday)).join('');
+  const label = showFullHistory ? 'Show less' : `Show all ${played.length} matchdays`;
   const toggle =
     played.length > HISTORY_PREVIEW
-      ? `<button class="more" data-action="toggle-history">${view.showFullHistory ? 'Show less' : `Show all ${played.length} matchdays`}</button>`
+      ? `<button class="more" data-action="toggle-history">${label}</button>`
       : '';
+  return `<section class="card"><h2>Match history</h2>${history || '<p class="pad mut">No matches yet for this season.</p>'}${toggle}</section>`;
+}
 
-  return `<p><button class="btn" data-action="back">‹ Back</button></p><section class="card"><div class="hero">${avatar(player)}<div><h2>${escapeHtml(player.name)}</h2><small>${details.filter(Boolean).join(' · ')}</small></div></div>
-  <div class="chips pad">${seasonChips.join('')}</div>
-  <div class="share"><div>${shareButton('player-stats', 'Make stats picture')}</div></div><div class="tiles">${tiles.map(([label, value]) => `<div><b>${value}</b><small>${label}</small></div>`).join('')}</div></section>
+export function profileView() {
+  const { league, view } = state;
+  const player = findPlayer(league, view.playerId);
+  if (!player) return emptyLeague();
+
+  const season = view.profileSeason || 'all';
+  const matchdays = matchdaysInSeason(league, season);
+  const totals = statsFor(player, matchdays);
+  return `<p><button class="btn" data-action="back">‹ Back</button></p>${summaryCard(player, totals, season)}
   ${seasonTable(player)}
-  <section class="card"><h2>Match history</h2>${history || '<p class="pad mut">No matches yet for this season.</p>'}${toggle}</section>`;
+  ${historyCard(player, matchdays)}`;
 }

@@ -21,54 +21,57 @@ const TOURNAMENT_TEAMS = ['Garuda FC', 'Rajawali', 'Harimau', 'Komodo', 'Banteng
 const UPCOMING_DATE = '2027-01-16';
 const GOAL_COUNTS = [0, 0, 1, 1, 2, 3];
 
-export function createSampleLeague() {
-  let seed = 7;
-  const randomInt = (limit) => {
+/** The same "random" numbers every time, so the sample league never changes. */
+function seededRandom(seed) {
+  return (limit) => {
     seed = (seed * 16807) % 2147483647;
     return seed % limit;
   };
-  const players = NAMES.split(' ').map((name, i) => ({ id: `p${i}`, name, gk: i % 8 === 0 }));
-  const playerIds = players.map((player) => player.id);
-  const keeperIds = players.filter((player) => player.gk).map((player) => player.id);
+}
 
-  const addRandomGoals = (match, squad, team) => {
-    for (let left = GOAL_COUNTS[randomInt(GOAL_COUNTS.length)]; left > 0; left--) {
-      const scorer = randomInt(squad.length);
-      let assistant = randomInt(squad.length);
-      if (scorer === assistant) assistant = (assistant + 1) % squad.length;
-      match.goals.push({
-        team,
-        scorer: squad[scorer],
-        assist: randomInt(4) ? squad[assistant] : '',
-      });
-    }
-  };
+function addRandomGoals(match, squad, team, randomInt) {
+  for (let left = GOAL_COUNTS[randomInt(GOAL_COUNTS.length)]; left > 0; left--) {
+    const scorer = randomInt(squad.length);
+    let assistant = randomInt(squad.length);
+    if (scorer === assistant) assistant = (assistant + 1) % squad.length;
+    const assist = randomInt(4) ? squad[assistant] : '';
+    match.goals.push({ team, scorer: squad[scorer], assist });
+  }
+}
 
-  const playAll = (matchday) => {
-    for (const match of matchday.matches) {
-      match.played = true;
-      for (const team of [match.home, match.away])
-        addRandomGoals(match, matchday.teams[team], team);
+function playAll(matchday, randomInt) {
+  for (const match of matchday.matches) {
+    match.played = true;
+    for (const team of [match.home, match.away]) {
+      addRandomGoals(match, matchday.teams[team], team, randomInt);
     }
-    return matchday;
-  };
-  const days = DATES.map((date) => playAll(createMatchday(date, playerIds, randomInt, keeperIds)));
-  days.push(
-    playAll(
-      createTournamentDay({
-        date: '2026-12-12',
-        title: '',
-        teamNames: TOURNAMENT_TEAMS,
-        playerIds,
-        keeperIds: [...keeperIds, 'p1', 'p2'],
-        randomInt,
-      }),
-    ),
+  }
+  return matchday;
+}
+
+function sampleDays(playerIds, keeperIds, randomInt) {
+  const days = DATES.map((date) =>
+    playAll(createMatchday(date, playerIds, randomInt, keeperIds), randomInt),
   );
-  days.push({
+  const tournament = createTournamentDay({
+    date: '2026-12-12',
+    title: '',
+    teamNames: TOURNAMENT_TEAMS,
+    playerIds,
+    keeperIds: [...keeperIds, 'p1', 'p2'],
+    randomInt,
+  });
+  const upcoming = {
     date: UPCOMING_DATE,
     teams: Object.fromEntries(TEAMS.map((team) => [team, []])),
     matches: [],
-  });
-  return { version: 1, players, days };
+  };
+  return [...days, playAll(tournament, randomInt), upcoming];
+}
+
+export function createSampleLeague() {
+  const players = NAMES.split(' ').map((name, i) => ({ id: `p${i}`, name, gk: i % 8 === 0 }));
+  const playerIds = players.map((player) => player.id);
+  const keeperIds = players.filter((player) => player.gk).map((player) => player.id);
+  return { version: 1, players, days: sampleDays(playerIds, keeperIds, seededRandom(7)) };
 }

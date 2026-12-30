@@ -1,6 +1,6 @@
 /* A player or team frame: photo in the middle, name and number on a blue bar. */
 import { drawCrest } from '../assets.js';
-import { fade, roundRect } from '../canvas.js';
+import { fade, drawBox } from '../canvas.js';
 import { COLORS, border, brand, text } from './theme.js';
 
 const BAR = 190;
@@ -13,7 +13,7 @@ export const NIGHT_FRAME = {
     border(ctx, width, height);
     brand(ctx);
 
-    roundRect(ctx, 190, top - 76, 700, 78, [14, 14, 0, 0], '#0a0e6e');
+    drawBox(ctx, 190, top - 76, 700, 78, '#0a0e6e');
     text(ctx, info.kicker, 540, top - 22, 44, { weight: 900, letterSpacing: 3, maxWidth: 660 });
     ctx.fillStyle = COLORS.blue;
     ctx.fillRect(60, top, 960, BAR);

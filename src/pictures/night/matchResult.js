@@ -1,6 +1,6 @@
 /* One match over the user's photo: framed, with a score bar and the scorers underneath. */
 import { drawCoverPhoto, drawCrest, photo } from '../assets.js';
-import { fade, roundRect } from '../canvas.js';
+import { fade, drawBox } from '../canvas.js';
 import { COLORS, backdrop, border, brand, text } from './theme.js';
 
 /** "Andi, Andi" reads better as "Andi ×2". */
@@ -26,7 +26,7 @@ export function paintMatchResult(ctx, width, height, info, isFrameOnly, safeTop,
   const lines = Math.max(1, ...sides.map((list) => list.length));
   const step = Math.min(46, 190 / lines);
   const bar = height - safeBottom - 125 - lines * step - 210;
-  roundRect(ctx, 370, bar - 80, 340, 82, [12, 12, 0, 0], '#0a0e6e');
+  drawBox(ctx, 370, bar - 80, 340, 82, '#0a0e6e');
   text(ctx, 'RESULT', 540, bar - 20, 58, { font: 'condensed', weight: 900 });
   ctx.fillStyle = COLORS.blue;
   ctx.fillRect(60, bar, 960, 210);

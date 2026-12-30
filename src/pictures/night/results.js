@@ -1,6 +1,6 @@
 /* Every score of one matchday in a list. */
 import { drawCrest } from '../assets.js';
-import { layout, longDate, scorerLines } from '../summaryStyles.js';
+import { layout, longDate, scoreOf, scorerLines } from '../summaryStyles.js';
 import { COLORS, HEADER_FOOT, SIDE, backdrop, sideTitle, text } from './theme.js';
 
 const { left: LEFT, width: AREA } = SIDE;
@@ -17,7 +17,7 @@ function paintRow(ctx, match, tall) {
   const name = { maxWidth: 230 };
   text(ctx, match.homeName.toUpperCase(), 240, 60, 40, { ...name, align: 'right' });
   text(ctx, match.awayName.toUpperCase(), 590, 60, 40, { ...name, align: 'left' });
-  text(ctx, `${match.homeScore}-${match.awayScore}`, AREA / 2, 64, 54, {
+  text(ctx, scoreOf(match, '-'), AREA / 2, 64, 54, {
     weight: 900,
     color: COLORS.cyan,
     maxWidth: 150,
@@ -29,7 +29,7 @@ function paintRow(ctx, match, tall) {
 export function paintNightResults(ctx, width, height, info, isFrameOnly, safeTop, safeBottom) {
   if (!isFrameOnly) backdrop(ctx, height);
   const accent = info.headline ? info.headline.toUpperCase() : `MATCHDAY ${info.no}`;
-  sideTitle(ctx, accent, 'RESULTS', height, safeBottom);
+  sideTitle(ctx, accent, info.isSchedule ? 'SCHEDULE' : 'RESULTS', height, safeBottom);
   text(ctx, longDate(info).toUpperCase(), LEFT + AREA / 2, HEADER_FOOT + 60, 32, {
     letterSpacing: 4,
   });

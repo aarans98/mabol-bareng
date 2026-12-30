@@ -54,15 +54,14 @@ function contributions(matchdays, team) {
   return totals;
 }
 
-function playerChip(id, totals) {
-  const { goals = 0, assists = 0, cleanSheets = 0 } = totals.get(id) || {};
-  const marks = [
-    goals && `⚽ ${goals}`,
-    assists && `👟 ${assists}`,
-    cleanSheets && `🧤 ${cleanSheets}`,
-  ]
+const scoreMarks = (goals, assists, cleanSheets) =>
+  [goals && `⚽ ${goals}`, assists && `👟 ${assists}`, cleanSheets && `🧤 ${cleanSheets}`]
     .filter(Boolean)
     .join(' ');
+
+function playerChip(id, totals) {
+  const { goals = 0, assists = 0, cleanSheets = 0 } = totals.get(id) || {};
+  const marks = scoreMarks(goals, assists, cleanSheets);
   return `<button class="chip" data-player="${id}">${escapedPlayerName(id)}${marks ? ` <b>${marks}</b>` : ''}</button>`;
 }
 

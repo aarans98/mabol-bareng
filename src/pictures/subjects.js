@@ -7,7 +7,6 @@ import {
   matchdayNumber,
   isTournament,
   matchdaysInSeason,
-  monthSummary,
   playerName,
   teamOfPlayer,
 } from '../domain/league.js';
@@ -16,7 +15,7 @@ import { describeTeam } from '../domain/teams.js';
 import { motmOf } from '../domain/motm.js';
 import { buildPlayerStats } from '../domain/playerStats.js';
 import { buildStandings, countGoals, findChampions } from '../domain/standings.js';
-import { formatDate, formatMonthYear } from '../shared/format.js';
+import { formatDate } from '../shared/format.js';
 import { rankingSubjects, standingsSubjects } from './night/subjects.js';
 
 /** Kinds offered in the studio. 'player-stats' is opened from a player page instead. */
@@ -26,6 +25,8 @@ export const PICTURE_KINDS = {
   player: 'My matchday',
   motm: 'Player of the match',
   month: 'Monthly table',
+  schedule: 'Match schedule',
+  squads: 'Team squads',
   summary: 'Match summary',
   result: 'Match result',
   standings: 'Standings',
@@ -77,34 +78,9 @@ function playerStatsSubjects(league, playerId, season = 'all') {
   ];
 }
 
-function monthSubjects(league, matchday) {
-  const month = monthSummary(league, matchday);
-  if (!month.dayCount) return [];
-  const table = buildStandings(month.matches).map((row) => ({
-    ...row,
-    ...describeTeam(league, row.team),
-  }));
-  const [leader] = table;
-  const monthName = formatMonthYear(matchday.date);
-  return [
-    {
-      id: 'month',
-      label: monthName,
-      ...teamFields(league, leader.team),
-      /* a custom team's name is already the headline, so do not repeat it underneath */
-      ...(leader.isCustom && { teamTitle: 'Leaders' }),
-      name: leader.title.toUpperCase(),
-      kicker: `${monthName.toUpperCase()} RESULTS`,
-      hero: leader.points,
-      heroLabel: 'POINTS',
-      table,
-      week: `${month.dayCount} matchday${month.dayCount > 1 ? 's' : ''}`,
-    },
-  ];
-}
-
-function summarySubject(league, matchday, week) {
-  const scorers = (match, team) =>
+/** One match as the summary and schedule list it; a match still to come has no score. */
+function matchRow(league, match) {
+  const scorers = (team) =>
     match.goals
       .filter((goal) => goal.team === team)
       .map((goal) => {
@@ -112,32 +88,66 @@ function summarySubject(league, matchday, week) {
         return playerName(league, goal.scorer) + assist;
       });
   return {
-    id: 'summary',
+    home: match.home,
+    away: match.away,
+    homeName: describeTeam(league, match.home).name,
+    awayName: describeTeam(league, match.away).name,
+    ...(match.played && {
+      homeScore: countGoals(match, match.home),
+      awayScore: countGoals(match, match.away),
+    }),
+    homeGoals: match.played ? scorers(match.home) : [],
+    awayGoals: match.played ? scorers(match.away) : [],
+  };
+}
+
+/** The day's played matches for the summary, or the ones still to come for the schedule. */
+function matchdaySubject(league, matchday, week, isSchedule) {
+  return {
+    id: isSchedule ? 'schedule' : 'summary',
     poster: 'summary',
-    label: 'All matches',
+    isSchedule,
+    label: isSchedule ? 'Upcoming matches' : 'All matches',
     headline: isTournament(matchday) ? matchday.title : '',
     no: matchdayNumber(league, matchday),
     date: matchday.date,
     week,
     matches: matchday.matches
-      .filter((match) => match.played)
-      .map((match) => ({
-        home: match.home,
-        away: match.away,
-        homeName: describeTeam(league, match.home).name,
-        awayName: describeTeam(league, match.away).name,
-        homeScore: countGoals(match, match.home),
-        awayScore: countGoals(match, match.away),
-        homeGoals: scorers(match, match.home),
-        awayGoals: scorers(match, match.away),
-      })),
+      .filter((match) => match.played !== isSchedule)
+      .map((match) => matchRow(league, match)),
   };
+}
+
+/** Everyone by team, goalkeepers first: all teams together, then each team alone. */
+function squadSubjects(league, matchday, week) {
+  const teams = Object.entries(matchday.teams).map(([team, ids]) => ({
+    team,
+    name: describeTeam(league, team).title,
+    players: ids
+      .map((id) => ({
+        name: playerName(league, id),
+        isKeeper: Boolean(findPlayer(league, id)?.gk),
+      }))
+      .sort((a, b) => b.isKeeper - a.isKeeper),
+  }));
+  const squads = (id, label, title, shown) => ({
+    id,
+    poster: 'squads',
+    label,
+    title,
+    week,
+    teams: shown,
+  });
+  return [
+    squads('all', 'All teams', 'Team squads', teams),
+    ...teams.map((squad) => squads(squad.team, squad.name, 'Team squad', [squad])),
+  ];
 }
 
 /** Each played match of the day, for the single result picture. */
 function resultSubjects(league, matchday, week) {
   const places = matchday.matches.flatMap((match, place) => (match.played ? [place] : []));
-  return summarySubject(league, matchday, week).matches.map((match, i) => ({
+  return matchdaySubject(league, matchday, week, false).matches.map((match, i) => ({
     id: String(places[i]),
     label: `${match.homeName} ${match.homeScore}-${match.awayScore} ${match.awayName}`,
     poster: 'result',
@@ -240,11 +250,16 @@ export function pictureSubjects(league, view) {
   if (kind === 'ranking') return rankingSubjects(league, view.rankingSeason || 'all');
   if (!matchday) return [];
   if (kind === 'standings') return standingsSubjects(league, matchday);
-  if (kind === 'month') return monthSubjects(league, matchday);
-  if (!hasResults(matchday)) return [];
-
+  if (kind === 'month') return standingsSubjects(league, matchday).filter((subject) => subject.id === 'month');
   const week = `${matchdayLabel(league, matchday)} • ${formatDate(matchday.date)}`;
-  if (kind === 'summary') return [summarySubject(league, matchday, week)];
+  if (kind === 'schedule') {
+    const isUpcoming = matchday.matches.some((match) => !match.played);
+    return isUpcoming ? [matchdaySubject(league, matchday, week, true)] : [];
+  }
+  if (kind === 'squads')
+    return matchday.matches.length ? squadSubjects(league, matchday, week) : [];
+  if (!hasResults(matchday)) return [];
+  if (kind === 'summary') return [matchdaySubject(league, matchday, week, false)];
   if (kind === 'result') return resultSubjects(league, matchday, week);
   if (kind === 'motm') return motmSubjects(league, matchday, week, view.hiddenStats || []);
   if (kind === 'champion') return championSubjects(league, matchday, week);

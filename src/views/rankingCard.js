@@ -4,6 +4,21 @@ import { METRICS } from '../domain/metrics.js';
 import { state } from '../state/store.js';
 import { avatar, chevron, playerLink, shareButton } from '../ui/components.js';
 
+function rankRow(row, total, rank) {
+  const player = findPlayer(state.league, row.id);
+  return `<div class="rank tap ${rank === 1 ? 'first' : ''}" data-player="${player.id}"><em>${rank}</em>${avatar(player)}${playerLink(player.id)}<strong>${total}</strong>${chevron}</div>`;
+}
+
+function moreButton(listId, count, isExpanded) {
+  const label = isExpanded ? 'Show less' : `Show all ${count}`;
+  return `<button class="more" data-action="toggle-list" data-list="${listId}">${label}</button>`;
+}
+
+function shareRow(metric) {
+  const label = `Make ${METRICS[metric].name.toLowerCase()} picture`;
+  return `<div class="share"><div>${shareButton(metric, label)}</div></div>`;
+}
+
 /**
  * @param stats rows from buildPlayerStats
  * @param metric which total to rank by, for example 'goals'
@@ -18,17 +33,10 @@ export function rankingCard({ title, stats, metric, limit, listId = metric, canS
 
   const rows = visible.map((row) => {
     const rank = ranked.findIndex((other) => other[metric] === row[metric]) + 1;
-    const player = findPlayer(state.league, row.id);
-    return `<div class="rank tap ${rank === 1 ? 'first' : ''}" data-player="${player.id}"><em>${rank}</em>${avatar(player)}${playerLink(player.id)}<strong>${row[metric]}</strong>${chevron}</div>`;
+    return rankRow(row, row[metric], rank);
   });
-  const more =
-    ranked.length > limit
-      ? `<button class="more" data-action="toggle-list" data-list="${listId}">${isExpanded ? 'Show less' : `Show all ${ranked.length}`}</button>`
-      : '';
-  const share =
-    canShare && ranked.length
-      ? `<div class="share"><div>${shareButton(metric, `Make ${METRICS[metric].name.toLowerCase()} picture`)}</div></div>`
-      : '';
+  const more = ranked.length > limit ? moreButton(listId, ranked.length, isExpanded) : '';
+  const share = canShare && ranked.length ? shareRow(metric) : '';
 
   return `<section class="card"><h2>${title}</h2>${rows.join('') || '<p class="pad mut">No data yet</p>'}
   ${more}
