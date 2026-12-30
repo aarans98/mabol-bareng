@@ -1,10 +1,12 @@
-# Liga Program Sehat
+# Mabol Bareng
 
 A match centre for a community football league: results, tables, player stats and share pictures, with an admin panel. Plain HTML, CSS and JavaScript, no build step. **v0.3.0-beta** ([release notes](CHANGELOG.md))
 
 ![One-minute preview](docs/preview.gif)
 
 [Watch the preview as a video](docs/preview.mp4)
+
+[Sample live web](https://liga-program-sehat-web.aaransa01.workers.dev/)
 
 ## Features
 
