@@ -20,51 +20,54 @@ function redrawSoon() {
   });
 }
 
+/* the fingers now touching the preview, by pointer id */
+const fingers = new Map();
+let hasMoved = false;
+
+function press(event) {
+  if (!isPhotoPreview(event.target)) return;
+  fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+}
+
+/** One finger moves the photo, two fingers zoom it. */
+function move(event) {
+  const finger = fingers.get(event.pointerId);
+  const preview = document.getElementById('preview');
+  if (!finger || !preview) return;
+  const spreadBefore = fingers.size === 2 ? distance([...fingers.values()]) : 0;
+  const moved = { x: event.clientX - finger.x, y: event.clientY - finger.y };
+  Object.assign(finger, { x: event.clientX, y: event.clientY });
+  if (spreadBefore) {
+    zoomPhoto(distance([...fingers.values()]) / spreadBefore);
+  } else {
+    photo.offsetX = clamp(photo.offsetX + (moved.x / preview.clientWidth) * 3);
+    photo.offsetY = clamp(photo.offsetY + (moved.y / preview.clientWidth) * 3);
+  }
+  hasMoved = true;
+  redrawSoon();
+}
+
+function lift(event) {
+  if (!fingers.delete(event.pointerId) || fingers.size || !hasMoved) return;
+  hasMoved = false;
+  drawPreview();
+}
+
+let settle;
+/** The scroll wheel zooms; the full redraw waits until scrolling stops. */
+function wheel(event) {
+  if (!isPhotoPreview(event.target)) return;
+  event.preventDefault();
+  zoomPhoto(Math.exp(-event.deltaY * 0.0015));
+  redrawSoon();
+  clearTimeout(settle);
+  settle = setTimeout(drawPreview, 250);
+}
+
 export function enablePhotoGestures() {
-  const fingers = new Map();
-  let hasMoved = false;
-
-  document.addEventListener('pointerdown', (event) => {
-    if (!isPhotoPreview(event.target)) return;
-    fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-  });
-
-  document.addEventListener('pointermove', (event) => {
-    const finger = fingers.get(event.pointerId);
-    const preview = document.getElementById('preview');
-    if (!finger || !preview) return;
-    const spreadBefore = fingers.size === 2 ? distance([...fingers.values()]) : 0;
-    const moved = { x: event.clientX - finger.x, y: event.clientY - finger.y };
-    Object.assign(finger, { x: event.clientX, y: event.clientY });
-    if (spreadBefore) {
-      zoomPhoto(distance([...fingers.values()]) / spreadBefore);
-    } else {
-      photo.offsetX = clamp(photo.offsetX + (moved.x / preview.clientWidth) * 3);
-      photo.offsetY = clamp(photo.offsetY + (moved.y / preview.clientWidth) * 3);
-    }
-    hasMoved = true;
-    redrawSoon();
-  });
-
-  const lift = (event) => {
-    if (!fingers.delete(event.pointerId) || fingers.size || !hasMoved) return;
-    hasMoved = false;
-    drawPreview();
-  };
+  document.addEventListener('pointerdown', press);
+  document.addEventListener('pointermove', move);
   document.addEventListener('pointerup', lift);
   document.addEventListener('pointercancel', lift);
-
-  let settle;
-  document.addEventListener(
-    'wheel',
-    (event) => {
-      if (!isPhotoPreview(event.target)) return;
-      event.preventDefault();
-      zoomPhoto(Math.exp(-event.deltaY * 0.0015));
-      redrawSoon();
-      clearTimeout(settle);
-      settle = setTimeout(drawPreview, 250);
-    },
-    { passive: false },
-  );
+  document.addEventListener('wheel', wheel, { passive: false });
 }

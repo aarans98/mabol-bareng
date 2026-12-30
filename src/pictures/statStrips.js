@@ -1,7 +1,9 @@
 /* A player's goals, assists and clean sheets along the foot of a frame, in that frame's
    own style. Each entry draws one stat centred on (x, y), about 270 wide and 110 tall.
    A new frame needs an entry here under the same key. */
-import { drawText, polygon, roundRect, star } from './canvas.js';
+import { jpnBadge } from './themes/jpn/frame.js';
+import { pecelBadge } from './themes/pecel/frame.js';
+import { drawText, polygon, drawBox, star } from './canvas.js';
 
 const WIDTH = 1080;
 const PITCH = 300;
@@ -13,14 +15,43 @@ const CREAM = '#fff6e4';
 const caption = (badge) => `${badge.value} ${badge.label.toUpperCase()}`;
 
 const STRIPS = {
+  jpn: jpnBadge,
+  pecel: pecelBadge,
+  /* black menu boxes with the yellow cursor */
+  psx(ctx, { badge, x, y }) {
+    drawBox(ctx, x - 135, y - 44, 270, 88, '#0a0d14', '#ffd83b', 5);
+    drawText(ctx, caption(badge), x, y + 15, 40, { font: 'pixel', maxWidth: 240 });
+  },
+  /* white pills with the green edge */
+  pl(ctx, { badge, x, y }) {
+    drawBox(ctx, x - 135, y - 44, 270, 88, '#fff', '#8ee08e', 4);
+    const options = { font: 'rounded', weight: 800, color: '#2d0b3a', maxWidth: 240 };
+    drawText(ctx, caption(badge), x, y + 15, 42, options);
+  },
+  /* the poster's slanted purple plaques */
+  royal(ctx, { badge, x, y }) {
+    const plaque = [
+      [x - 120, y - 44],
+      [x + 138, y - 44],
+      [x + 120, y + 44],
+      [x - 138, y + 44],
+    ];
+    polygon(ctx, plaque, '#8c2fb8');
+    drawText(ctx, caption(badge), x, y + 17, 46, { maxWidth: 230 });
+  },
+  /* white scoreboard cards */
+  daylight(ctx, { badge, x, y }) {
+    drawBox(ctx, x - 135, y - 46, 270, 94, '#fff', '#c5cde2', 4);
+    drawText(ctx, caption(badge), x, y + 17, 46, { color: '#0b1d4a', maxWidth: 240 });
+  },
   we(ctx, { badge, x, y }) {
-    roundRect(ctx, x - 140, y - 40, 280, 80, 8, '#e4e5e8', '#2b2e36', 4);
+    drawBox(ctx, x - 140, y - 40, 280, 80, '#e4e5e8', '#2b2e36', 4);
     const style = { font: 'menu', color: '#16181d' };
     drawText(ctx, badge.label, x - 120, y + 10, 26, { ...style, align: 'left', maxWidth: 180 });
     drawText(ctx, badge.value, x + 118, y + 14, 38, { ...style, weight: 700, align: 'right' });
   },
   night(ctx, { badge, x, y }) {
-    roundRect(ctx, x - 135, y - 46, 270, 96, 14, '#1f37f0');
+    drawBox(ctx, x - 135, y - 46, 270, 96, '#1f37f0');
     drawText(ctx, caption(badge), x, y + 18, 52, {
       font: 'condensed',
       weight: 900,
@@ -46,7 +77,7 @@ const STRIPS = {
     ctx.save();
     ctx.shadowColor = info.accent;
     ctx.shadowBlur = 24;
-    roundRect(ctx, x - 135, y - 42, 270, 88, 44, 'rgba(3,8,30,.88)', info.accent, 7);
+    drawBox(ctx, x - 135, y - 42, 270, 88, 'rgba(3,8,30,.88)', info.accent, 7);
     ctx.restore();
     drawText(ctx, caption(badge), x, y + 17, 46, { glow: info.accent, maxWidth: 230 });
   },
@@ -55,8 +86,8 @@ const STRIPS = {
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(index % 2 ? 0.05 : -0.05);
-    roundRect(ctx, -125, -58, 250, 122, 20, '#fff', '#14213d', 5);
-    roundRect(ctx, -113, 16, 226, 36, 12, info.accent);
+    drawBox(ctx, -125, -58, 250, 122, '#fff', '#14213d', 5);
+    drawBox(ctx, -113, 16, 226, 36, info.accent);
     drawText(ctx, badge.value, 0, 8, 64, { color: '#14213d' });
     drawText(ctx, badge.label.toUpperCase(), 0, 43, 27, {
       font: 'condensed',

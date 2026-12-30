@@ -1,6 +1,6 @@
 /* A matchday's scores, and one match over the user's photo, as WE menus. */
 import { drawCoverPhoto, drawCrest, photo } from '../assets.js';
-import { layout, longDate, scorerLines } from '../summaryStyles.js';
+import { layout, longDate, scoreOf, scorerLines } from '../summaryStyles.js';
 import { AREA, LEFT, backdrop, caption, footer, header, row, subtitle, text } from './theme.js';
 
 /* above this many matches (a tournament day) only the scores are shown */
@@ -13,12 +13,12 @@ function paintScoreLine(ctx, match, middle) {
   const name = { maxWidth: 270 };
   text(ctx, match.homeName, 310, middle + 12, 34, { ...name, align: 'right' });
   text(ctx, match.awayName, 770, middle + 12, 34, { ...name, align: 'left' });
-  text(ctx, `${match.homeScore} - ${match.awayScore}`, 540, middle + 14, 40, { weight: 700 });
+  text(ctx, scoreOf(match), 540, middle + 14, 40, { weight: 700 });
 }
 
 export function paintWeResults(ctx, width, height, info, isFrameOnly, safeTop, safeBottom) {
   if (!isFrameOnly) backdrop(ctx, height);
-  header(ctx, 'Match results');
+  header(ctx, info.isSchedule ? 'Match schedule' : 'Match results');
   subtitle(ctx, `${info.headline || `Matchday ${info.no}`} · ${longDate(info)}`);
   const isScoresOnly = info.matches.length > MOST_WITH_SCORERS;
   const matches = isScoresOnly

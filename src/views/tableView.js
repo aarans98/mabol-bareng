@@ -5,19 +5,28 @@ import { chip, emptyLeague, selectedMatchday } from '../ui/components.js';
 import { matchdayBar } from './matchdayBar.js';
 import { standingsCard } from './standingsCard.js';
 
+function shareButtons(isMonth) {
+  const [kind, label] = isMonth
+    ? ['month', 'Share monthly table']
+    : ['champion', 'Share champion frame'];
+  return `<p><button class="btn wide" data-action="open-studio" data-kind="${kind}">${label}</button></p><p><button class="btn pri wide" data-action="open-studio" data-kind="standings" data-subject="${isMonth ? 'month' : 'day'}">Get standings picture</button></p>`;
+}
+
+function standings(matchday, isMonth) {
+  const shown = isMonth ? monthSummary(state.league, matchday) : matchday;
+  if (!shown.matches.length) return '<section class="card pad">No results yet.</section>';
+  const plural = shown.dayCount > 1 ? 's' : '';
+  const title = isMonth
+    ? `${formatMonthYear(matchday.date)}, ${shown.dayCount} matchday${plural}`
+    : '';
+  return `${standingsCard(shown, true, title)}${shareButtons(isMonth)}`;
+}
+
 export function tableView() {
   const matchday = selectedMatchday();
   if (!matchday) return emptyLeague();
 
   const isMonth = state.view.tableScope === 'month';
-  const shown = isMonth ? monthSummary(state.league, matchday) : matchday;
   const monthName = formatMonthYear(matchday.date);
-  const title = isMonth
-    ? `${monthName}, ${shown.dayCount} matchday${shown.dayCount > 1 ? 's' : ''}`
-    : '';
-  const table = shown.matches.length
-    ? `${standingsCard(shown, true, title)}<p><button class="btn wide" data-action="open-studio" data-kind="${isMonth ? 'month' : 'champion'}">${isMonth ? 'Share monthly table' : 'Share champion frame'}</button></p><p><button class="btn pri wide" data-action="open-studio" data-kind="standings" data-subject="${isMonth ? 'month' : 'day'}">Get standings picture</button></p>`
-    : '<section class="card pad">No results yet.</section>';
-
-  return `${matchdayBar()}<div class="chips">${chip('tableScope', 'day', 'This matchday', !isMonth)}${chip('tableScope', 'month', monthName, isMonth)}</div>${table}<p class="mut">Order: points, goal difference, head-to-head, then goals scored.</p>`;
+  return `${matchdayBar()}<div class="chips">${chip('tableScope', 'day', 'This matchday', !isMonth)}${chip('tableScope', 'month', monthName, isMonth)}</div>${standings(matchday, isMonth)}<p class="mut">Order: points, goal difference, head-to-head, then goals scored.</p>`;
 }

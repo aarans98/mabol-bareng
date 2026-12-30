@@ -19,19 +19,23 @@ export function resetPhotoPosition() {
   Object.assign(photo, { zoom: 1, offsetX: 0, offsetY: 0 });
 }
 
-/** Fills the whole picture with the photo, honouring zoom and drag. */
-export function drawCoverPhoto(ctx, height) {
+/** Fills a box with the photo, honouring zoom and drag. */
+export function drawPhotoIn(ctx, box) {
   const { image, zoom, offsetX, offsetY } = photo;
-  const scale = Math.max(WIDTH / image.width, height / image.height) * zoom;
+  const scale = Math.max(box.width / image.width, box.height / image.height) * zoom;
   const width = image.width * scale;
   const tall = image.height * scale;
   ctx.drawImage(
     image,
-    (WIDTH - width) / 2 + (offsetX * (width - WIDTH)) / 2,
-    (height - tall) / 2 + (offsetY * (tall - height)) / 2,
+    box.x + (box.width - width) / 2 + (offsetX * (width - box.width)) / 2,
+    box.y + (box.height - tall) / 2 + (offsetY * (tall - box.height)) / 2,
     width,
     tall,
   );
+}
+
+export function drawCoverPhoto(ctx, height) {
+  drawPhotoIn(ctx, { x: 0, y: 0, width: WIDTH, height });
 }
 
 const crests = Object.fromEntries(

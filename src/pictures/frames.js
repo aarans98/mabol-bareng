@@ -5,14 +5,24 @@
 import { ART_FRAMES } from './artFrames.js';
 import { NIGHT_FRAME } from './night/frame.js';
 import { WE_FRAME } from './we/frame.js';
+import { ORIGINAL_FRAMES } from './themes/frames.js';
+import { JPN_FRAME } from './themes/jpn/frame.js';
+import { PECEL_FRAME } from './themes/pecel/frame.js';
+import { PL_FRAME } from './themes/pl/frame.js';
+import { PSX_FRAME } from './themes/psx/frame.js';
 import { drawCrest } from './assets.js';
-import { drawText, fade, football, polygon, roundRect, seededRandom, star } from './canvas.js';
+import { drawText, fade, football, polygon, drawBox, seededRandom, star } from './canvas.js';
 
 const teamLine = (info) => `${info.teamTitle.toUpperCase()}  •  ${info.week.toUpperCase()}`;
 
 export const FRAMES = {
+  ...ORIGINAL_FRAMES,
   night: NIGHT_FRAME,
   we: WE_FRAME,
+  psx: PSX_FRAME,
+  pl: PL_FRAME,
+  jpn: JPN_FRAME,
+  pecel: PECEL_FRAME,
   matchday: {
     label: 'Matchday',
     draw(ctx, width, height, info, safeTop, safeBottom) {
@@ -156,7 +166,7 @@ export const FRAMES = {
         cols = ['#0b1d4a', '#e8432e', '#f4a91f', '#1d8a63'];
       ctx.strokeStyle = '#fdf8ea';
       ctx.lineWidth = 44;
-      roundRect(ctx, 22, 22, width - 44, height - 44, 56, null, '#fdf8ea', 44);
+      drawBox(ctx, 22, 22, width - 44, height - 44, null, '#fdf8ea', 44);
       cols.forEach((col, k) => {
         polygon(
           ctx,
@@ -182,7 +192,7 @@ export const FRAMES = {
       ctx.save();
       ctx.translate(560, safeTop + 125);
       ctx.rotate(-0.03);
-      roundRect(ctx, -400, -55, 800, 100, 18, '#14213d', '#fff', 6);
+      drawBox(ctx, -400, -55, 800, 100, '#14213d', '#fff', 6);
       drawText(ctx, info.kicker, 0, 20, 60, { maxWidth: 750, letterSpacing: 2 });
       ctx.restore();
       ctx.beginPath();
@@ -197,9 +207,9 @@ export const FRAMES = {
         color: info.ink,
         maxWidth: 190,
       });
-      roundRect(ctx, 90, y - 225, 900, 130, 30, 'rgba(20,33,61,.94)', '#fff', 6);
+      drawBox(ctx, 90, y - 225, 900, 130, 'rgba(20,33,61,.94)', '#fff', 6);
       drawText(ctx, info.name.toUpperCase(), 540, y - 126, 104, { maxWidth: 840 });
-      roundRect(ctx, 200, y - 82, 680, 54, 27, accent);
+      drawBox(ctx, 200, y - 82, 680, 54, accent);
       drawText(ctx, teamLine(info), 540, y - 45, 30, {
         font: 'condensed',
         weight: 700,

@@ -1,6 +1,6 @@
 # Liga Program Sehat
 
-A match centre for a community football league: results, tables, player stats and share pictures, with an admin panel. Plain HTML, CSS and JavaScript, no build step. **v0.2.0-beta** ([release notes](CHANGELOG.md))
+A match centre for a community football league: results, tables, player stats and share pictures, with an admin panel. Plain HTML, CSS and JavaScript, no build step. **v0.3.0-beta** ([release notes](CHANGELOG.md))
 
 ![One-minute preview](docs/preview.gif)
 
@@ -10,7 +10,7 @@ A match centre for a community football league: results, tables, player stats an
 
 - Matchdays, league tables, rankings and player profiles
 - Player of the Match each matchday
-- Share pictures in UCL and WE designs: player frames, match summaries, standings and season leaders
+- Share pictures in several designs (UCL by default, plus WE, WE PSX, PL, JPN, Pecel Lele and more): player frames, match summaries, schedule, team squads, standings and season leaders
 - Admin: matchday entry, players, private cash book
 - Excel report, including the cash flow
 
@@ -54,8 +54,16 @@ Admins sign in with a GitHub token that expires.
 | `src/domain` | League rules and calculations |
 | `src/views` | Public screens |
 | `src/admin` | Admin panel and GitHub access |
+| `src/events` | What each button, field and screen action does |
 | `src/pictures` | Share pictures |
 | `src/export` | Excel report |
+
+### Adding a picture design
+
+1. Make `src/pictures/themes/<name>/` with `skin.js` (colours, fonts, decorations) and, for player pictures, `frame.js`. `themes/jpn` is a complete example.
+2. Add the skin to `src/pictures/themes/skins.js`.
+3. Add the frame to `src/pictures/frames.js` and the stat badge to `src/pictures/statStrips.js`.
+4. A new font goes in `index.html`, `src/pictures/canvas.js` and `src/pictures/studio.js`.
 
 ## Credits and license
 

@@ -1,5 +1,5 @@
 /* The same leaders as bars: games played beside the total. */
-import { linearGradient, roundRect } from '../canvas.js';
+import { linearGradient, drawBox } from '../canvas.js';
 import { HEADER_FOOT, backdrop, banner, text } from './theme.js';
 
 const HEAVY = { weight: 900 };
@@ -12,7 +12,7 @@ const TOTAL = ['#6bf08c', '#6ee8ff'];
 function bar(ctx, value, x, width, floor, scale, colors) {
   const top = floor - value * scale;
   const fill = linearGradient(ctx, 0, top, 0, floor, colors);
-  roundRect(ctx, x, top, width, floor - top, [6, 6, 0, 0], fill);
+  drawBox(ctx, x, top, width, floor - top, fill);
   text(ctx, value, x + width / 2, top - 12, 32, HEAVY);
 }
 
@@ -49,7 +49,7 @@ export function paintRankingChart(ctx, width, height, info, isFrameOnly, safeTop
     [info.unit, TOTAL, 640],
   ].forEach(([name, colors, x]) => {
     const y = height - safeBottom - 40;
-    roundRect(ctx, x, y - 30, 36, 36, 8, colors[0]);
+    drawBox(ctx, x, y - 30, 36, 36, colors[0]);
     text(ctx, name, x + 50, y, 32, { ...HEAVY, align: 'left' });
   });
 }

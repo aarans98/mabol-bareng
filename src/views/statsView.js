@@ -17,7 +17,8 @@ const LEADERBOARDS = {
   motm: 'Player of the match',
 };
 
-function teamHonours(matchdays) {
+/** Titles, wins, goals and clean sheets for the four colour teams. */
+function countHonours(matchdays) {
   const honours = TEAMS.map((team) => ({
     team,
     titles: 0,
@@ -27,29 +28,37 @@ function teamHonours(matchdays) {
     cleanSheets: 0,
   }));
   const honoursOf = (team) => honours.find((row) => row.team === team);
-
   /* honours belong to the four colour teams; tournaments have their own teams */
   for (const matchday of matchdays.filter((day) => !isTournament(day))) {
-    for (const match of matchday.matches.filter((item) => item.played)) {
-      for (const team of [match.home, match.away]) {
-        if (!countGoals(match, opponentOf(match, team))) honoursOf(team).cleanSheets++;
-      }
-    }
-    for (const champion of findChampions(matchday)) honoursOf(champion.team).titles++;
-    for (const standing of buildStandings(matchday.matches)) {
-      const row = honoursOf(standing.team);
-      row.wins += standing.won;
-      row.goalsFor += standing.goalsFor;
-      row.goalsAgainst += standing.goalsAgainst;
+    addCleanSheets(matchday, honoursOf);
+    addResults(matchday, honoursOf);
+  }
+  return honours.sort((a, b) => b.titles - a.titles || b.wins - a.wins);
+}
+
+function addCleanSheets(matchday, honoursOf) {
+  for (const match of matchday.matches.filter((item) => item.played)) {
+    for (const team of [match.home, match.away]) {
+      if (!countGoals(match, opponentOf(match, team))) honoursOf(team).cleanSheets++;
     }
   }
+}
 
-  const rows = honours
-    .sort((a, b) => b.titles - a.titles || b.wins - a.wins)
-    .map(
-      (row) =>
-        `<tr><td class="l">${teamBadge(row.team)}</td><td class="pts">${row.titles}</td><td>${row.wins}</td><td>${row.goalsFor}</td><td>${row.goalsAgainst}</td><td>${row.cleanSheets}</td></tr>`,
-    );
+function addResults(matchday, honoursOf) {
+  for (const champion of findChampions(matchday)) honoursOf(champion.team).titles++;
+  for (const standing of buildStandings(matchday.matches)) {
+    const row = honoursOf(standing.team);
+    row.wins += standing.won;
+    row.goalsFor += standing.goalsFor;
+    row.goalsAgainst += standing.goalsAgainst;
+  }
+}
+
+function teamHonours(matchdays) {
+  const rows = countHonours(matchdays).map(
+    (row) =>
+      `<tr><td class="l">${teamBadge(row.team)}</td><td class="pts">${row.titles}</td><td>${row.wins}</td><td>${row.goalsFor}</td><td>${row.goalsAgainst}</td><td>${row.cleanSheets}</td></tr>`,
+  );
   return `<section class="card"><h2>Team honours</h2><div class="scroll"><table><tr><th class="l">Team</th><th>Monthly titles</th><th>Match wins</th><th>GF</th><th>GA</th><th>CS</th></tr>${rows.join('')}</table></div></section>`;
 }
 

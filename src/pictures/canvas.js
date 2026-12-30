@@ -1,13 +1,17 @@
 /* Drawing helpers shared by every picture. Pictures are designed on a 1080 px wide canvas. */
 export const WIDTH = 1080;
 
-export const FONTS = {
+const FONTS = {
   menu: "Verdana,'DejaVu Sans',Geneva,sans-serif",
   tall: "'Anton','Arial Narrow',sans-serif",
   comic: "'Bangers','Arial Narrow',sans-serif",
   hand: "'Permanent Marker',cursive",
   royal: "'Cinzel',Georgia,serif",
   condensed: "'Barlow Condensed','Arial Narrow',sans-serif",
+  rounded: "'Plus Jakarta Sans','Barlow',sans-serif",
+  pixel: "'DotGothic16',Verdana,monospace",
+  jpn: "'Dela Gothic One','Arial Black',sans-serif",
+  banner: "'Titan One','Arial Black',sans-serif",
 };
 
 /** Text that shrinks until it fits maxWidth. */
@@ -77,9 +81,10 @@ export function polygon(ctx, points, fill, stroke, lineWidth) {
   }
 }
 
-export function roundRect(ctx, x, y, width, height, radius, fill, stroke, lineWidth) {
+/** A filled and/or outlined box. Boxes on the pictures always have square corners. */
+export function drawBox(ctx, x, y, width, height, fill, stroke, lineWidth) {
   ctx.beginPath();
-  ctx.roundRect(x, y, width, height, radius);
+  ctx.rect(x, y, width, height);
   if (fill) {
     ctx.fillStyle = fill;
     ctx.fill();

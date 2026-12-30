@@ -1,5 +1,6 @@
 /* Program Sehat format: squads are reshuffled every matchday, single round robin. */
 import { TEAMS } from '../config/teams.js';
+import { shuffle } from './shuffle.js';
 
 const FIXTURES = [
   [0, 1],
@@ -9,7 +10,30 @@ const FIXTURES = [
   [0, 3],
   [1, 2],
 ];
-export const SQUAD_SIZE = { keepers: 1, fieldPlayers: 7 };
+const SQUAD_SIZE = { keepers: 1, fieldPlayers: 7 };
+
+function drawSquads(keepers, fieldPlayers, randomInt) {
+  const teams = Object.fromEntries(TEAMS.map((team) => [team, []]));
+  const fieldCount = Object.fromEntries(TEAMS.map((team) => [team, 0]));
+  const drawOrder = shuffle([...TEAMS], randomInt);
+  keepers.forEach((id, i) => teams[drawOrder[i]].push(id));
+  for (const id of fieldPlayers) {
+    const [team] = drawOrder
+      .filter((name) => fieldCount[name] < SQUAD_SIZE.fieldPlayers)
+      .sort((a, b) => teams[a].length - teams[b].length);
+    teams[team].push(id);
+    fieldCount[team]++;
+  }
+  return teams;
+}
+
+const fixtures = () =>
+  FIXTURES.map(([home, away]) => ({
+    home: TEAMS[home],
+    away: TEAMS[away],
+    played: false,
+    goals: [],
+  }));
 
 /**
  * Draws new teams and fixtures.
@@ -20,39 +44,17 @@ export const SQUAD_SIZE = { keepers: 1, fieldPlayers: 7 };
  * @returns the matchday, or null unless there are exactly 4 keepers and 28 field players
  */
 export function createMatchday(date, playerIds, randomInt, keeperIds = []) {
-  const shuffle = (list) => {
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = randomInt(i + 1);
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  };
-  const keepers = shuffle(playerIds.filter((id) => keeperIds.includes(id)));
-  const fieldPlayers = shuffle(playerIds.filter((id) => !keeperIds.includes(id)));
-  if (
-    keepers.length !== TEAMS.length * SQUAD_SIZE.keepers ||
-    fieldPlayers.length !== TEAMS.length * SQUAD_SIZE.fieldPlayers
-  ) {
-    return null;
-  }
-
-  const teams = Object.fromEntries(TEAMS.map((team) => [team, []]));
-  const fieldCount = Object.fromEntries(TEAMS.map((team) => [team, 0]));
-  const drawOrder = shuffle([...TEAMS]);
-  keepers.forEach((id, i) => teams[drawOrder[i]].push(id));
-  fieldPlayers.forEach((id) => {
-    const [team] = drawOrder
-      .filter((name) => fieldCount[name] < SQUAD_SIZE.fieldPlayers)
-      .sort((a, b) => teams[a].length - teams[b].length);
-    teams[team].push(id);
-    fieldCount[team]++;
-  });
-
-  const matches = FIXTURES.map(([home, away]) => ({
-    home: TEAMS[home],
-    away: TEAMS[away],
-    played: false,
-    goals: [],
-  }));
-  return { date, teams, matches };
+  const keepers = shuffle(
+    playerIds.filter((id) => keeperIds.includes(id)),
+    randomInt,
+  );
+  const fieldPlayers = shuffle(
+    playerIds.filter((id) => !keeperIds.includes(id)),
+    randomInt,
+  );
+  const isFull =
+    keepers.length === TEAMS.length * SQUAD_SIZE.keepers &&
+    fieldPlayers.length === TEAMS.length * SQUAD_SIZE.fieldPlayers;
+  if (!isFull) return null;
+  return { date, teams: drawSquads(keepers, fieldPlayers, randomInt), matches: fixtures() };
 }

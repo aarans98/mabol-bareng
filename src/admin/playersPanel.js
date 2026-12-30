@@ -19,6 +19,9 @@ function profileForm(player) {
   return `<div class="pad"><p><label for="f-name">Name</label><input id="f-name" value="${escapeHtml(player.name)}" style="width:100%"></p><p><label for="f-gk">Role</label><select id="f-gk" style="width:100%"><option value="">Field player</option><option value="gk" ${player.gk ? 'selected' : ''}>Goalkeeper</option></select></p>${inputs.join('')}<button class="btn pri wide" data-admin="saveProfile">Save profile</button><p><button class="btn danger wide" data-admin="removePlayer">Remove player</button></p></div>`;
 }
 
+const isShown = (item, query, role) =>
+  item.dataset.name.includes(query) && (role === 'all' || item.dataset.role === role);
+
 /** Hides players whose name or nickname does not match, without redrawing, so typing keeps its focus. */
 export function filterRoster() {
   const query = (state.view.rosterSearch || '').trim().toLowerCase();
@@ -26,8 +29,7 @@ export function filterRoster() {
   const role = state.view.rosterRole || 'all';
   let matches = 0;
   for (const item of items) {
-    item.hidden =
-      !item.dataset.name.includes(query) || (role !== 'all' && item.dataset.role !== role);
+    item.hidden = !isShown(item, query, role);
     if (!item.hidden) matches++;
   }
   const empty = document.getElementById('no-roster-match');

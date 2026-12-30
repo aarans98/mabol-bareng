@@ -40,10 +40,12 @@ function squadCard(matchday, team) {
   return `<section class="card"><h2>${teamBadge(team)} squad</h2>${rows.join('')}</section>`;
 }
 
-const resultShare = (match) =>
-  match.played
-    ? `<div class="share"><div>${shareButton('result', 'Make result picture', String(state.view.matchIndex))}</div></div>`
-    : '';
+function matchShare(match) {
+  const button = match.played
+    ? shareButton('result', 'Make result picture', String(state.view.matchIndex))
+    : shareButton('schedule', 'Get match schedule picture');
+  return `<div class="share"><div>${button}</div></div>`;
+}
 
 export function matchView() {
   const matchday = selectedMatchday();
@@ -57,6 +59,6 @@ export function matchView() {
   const side = (team) => `<span>${crest(team)}${teamName(team)}</span>`;
 
   return `<p><button class="btn" data-action="back">‹ ${BACK_LABELS[state.view.matchOpenedFrom] || 'Back to matches'}</button></p><section class="card"><div class="big">${side(match.home)}<div><strong>${score}</strong><br>${match.played ? 'Full time' : 'Not played'}<br><small style="color:#b9c4e6">${formatDate(matchday.date)}</small></div>${side(match.away)}</div>
-  <h2>Goals</h2>${goalRows(match).join('') || noGoals}${resultShare(match)}</section>
+  <h2>Goals</h2>${goalRows(match).join('') || noGoals}${matchShare(match)}</section>
   <div class="grid">${[match.home, match.away].map((team) => squadCard(matchday, team)).join('')}</div>`;
 }

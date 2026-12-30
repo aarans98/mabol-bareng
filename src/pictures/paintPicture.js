@@ -6,6 +6,7 @@ import { paintPanel } from './panel.js';
 import { paintPlayerStats } from './playerStatsPicture.js';
 import { STRIP_HEIGHT, paintStatStrip } from './statStrips.js';
 import { POSTERS } from './posters.js';
+import { THEMED_BACKDROPS } from './themes/index.js';
 import { backdrop as nightBackdrop } from './night/theme.js';
 import { backdrop as weBackdrop } from './we/theme.js';
 
@@ -18,13 +19,12 @@ const STORY_HEIGHT = 1920;
 /* room for Instagram's header only: footers sit close to the bottom edge */
 const STORY_SAFE_AREA = { top: 170, bottom: 0 };
 
-function paintPlaceholder(ctx, height, hasTable, backdrop) {
+function paintPlaceholder(ctx, height, backdrop) {
   if (backdrop) backdrop(ctx, height);
   else {
     ctx.fillStyle = linearGradient(ctx, 0, 0, 0, height, ['#8fa0c4', '#3d4a6b']);
     ctx.fillRect(0, 0, WIDTH, height);
   }
-  if (hasTable) return;
   ctx.fillStyle = 'rgba(255,255,255,.35)';
   ctx.beginPath();
   ctx.arc(540, height * 0.37, 150, 0, 7);
@@ -38,7 +38,7 @@ function paintPlaceholder(ctx, height, hasTable, backdrop) {
 /** What sits under the design: the user's photo, or a backdrop until one is added. */
 function paintBackground(ctx, height, subject, backdrop) {
   if (photo.image) return drawCoverPhoto(ctx, height);
-  if (!subject.tiles) return paintPlaceholder(ctx, height, Boolean(subject.table), backdrop);
+  if (!subject.tiles) return paintPlaceholder(ctx, height, backdrop);
   if (backdrop) return backdrop(ctx, height);
   ctx.fillStyle = linearGradient(ctx, 0, 0, 0, height, ['#1d2f6e', '#060b1f']);
   ctx.fillRect(0, 0, WIDTH, height);
@@ -59,7 +59,9 @@ export function paintPicture(canvas, subject, { design, isStory, isFrameOnly = f
     const { draw } = designs[design] || Object.values(designs)[0];
     return draw(ctx, WIDTH, height, subject, isFrameOnly, top, bottom);
   }
-  if (!isFrameOnly) paintBackground(ctx, height, subject, BACKDROPS[design]);
+  /* a stats card has no frame to sit in, so every theme gives it its own background */
+  const backdrop = BACKDROPS[design] || (subject.tiles && THEMED_BACKDROPS[design]);
+  if (!isFrameOnly) paintBackground(ctx, height, subject, backdrop);
 
   /* the design is painted on its own layer, so it can be faded as one piece */
   const layer = document.createElement('canvas');
@@ -75,7 +77,7 @@ export function paintPicture(canvas, subject, { design, isStory, isFrameOnly = f
     const badges = (subject.badges || []).filter((badge) => badge.isShown);
     const foot = badges.length ? bottom + STRIP_HEIGHT : bottom;
     const frame = FRAMES[design] || FRAMES.night;
-    frame.draw(layerCtx, WIDTH, height, subject, top, foot);
+    frame.draw(layerCtx, WIDTH, height, subject, top, foot, isFrameOnly);
     (frame.panel || paintPanel)(layerCtx, subject, top);
     paintStatStrip(layerCtx, design, badges, subject, height - bottom - STAT_CENTRE);
   }

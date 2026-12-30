@@ -1,6 +1,6 @@
 /* League table with a coloured zone for the leaders. */
 import { drawCrest } from '../assets.js';
-import { roundRect } from '../canvas.js';
+import { drawBox } from '../canvas.js';
 import { COLORS, HEADER_FOOT, SIDE, backdrop, sideTitle, text } from './theme.js';
 
 const { left: LEFT, width: AREA } = SIDE;
@@ -53,6 +53,6 @@ export function paintNightStandings(ctx, width, height, info, isFrameOnly, safeT
   text(ctx, 'PTS', LEFT + PTS_X + 5, headY, 28);
   info.rows.forEach((row, i) => paintRow(ctx, row, i, start + i * tall, tall));
   const legendY = height - safeBottom - 75;
-  roundRect(ctx, LEFT + 10, legendY - 30, 14, 40, 6, '#35e06f');
+  drawBox(ctx, LEFT + 10, legendY - 30, 14, 40, '#35e06f');
   text(ctx, info.legend, LEFT + 40, legendY, 30, { align: 'left', letterSpacing: 3 });
 }

@@ -14,29 +14,28 @@ const WEB_FONTS = [
   '400 40px Bangers',
   "400 40px 'Permanent Marker'",
   '900 40px Cinzel',
+  "800 40px 'Plus Jakarta Sans'",
+  "400 40px 'DotGothic16'",
+  "400 40px 'Dela Gothic One'",
+  "400 40px 'Titan One'",
   "700 40px 'Barlow Condensed'",
 ];
+/* fonts come in parts per alphabet, so ask for Japanese as well as Latin */
+const FONT_SAMPLE = 'Aa順サ';
 const DOWNLOAD_SCALE = 2;
 const THUMBNAIL = { width: 216, postHeight: 270, storyHeight: 384 };
 
 export const isStats = () => state.view.pictureKind === 'player-stats';
 
-/** The designs on offer for the current picture, and the view setting that remembers the choice. */
+/** The themes on offer for the current picture. */
 export function designChoices() {
-  const kind = state.view.pictureKind;
-  if (isStats()) return { designs: STATS_DESIGNS, setting: 'statsDesign', fallback: 'night' };
-  if (!POSTERS[kind]) return { designs: FRAMES, setting: 'frameDesign', fallback: 'night' };
-  return {
-    designs: POSTERS[kind],
-    setting: `${kind}Design`,
-    fallback: Object.keys(POSTERS[kind])[0],
-  };
+  if (isStats()) return STATS_DESIGNS;
+  return POSTERS[state.view.pictureKind] || FRAMES;
 }
 
-export const currentDesign = () => {
-  const { setting, fallback } = designChoices();
-  return state.view[setting] || fallback;
-};
+/** One choice for all pictures, so a theme stays on when moving between them. */
+export const currentDesign = () =>
+  designChoices()[state.view.pictureDesign] ? state.view.pictureDesign : 'night';
 
 function currentSubject() {
   const subjects = pictureSubjects(state.league, state.view);
@@ -45,36 +44,36 @@ function currentSubject() {
 
 const isStory = () => state.view.pictureSize === 'story';
 
+function drawThumbnail(thumbnail, subject) {
+  const full = document.createElement('canvas');
+  paintPicture(full, subject, { design: thumbnail.dataset.thumb, isStory: isStory() });
+  thumbnail.width = THUMBNAIL.width;
+  thumbnail.height = isStory() ? THUMBNAIL.storyHeight : THUMBNAIL.postHeight;
+  thumbnail.getContext('2d').drawImage(full, 0, 0, thumbnail.width, thumbnail.height);
+}
+
 export function drawPreview({ withThumbnails = true } = {}) {
   const subject = currentSubject();
   const canvas = document.getElementById('cv');
   if (!subject || !canvas) return;
-  paintPicture(canvas, subject, {
-    design: currentDesign(),
-    isStory: isStory(),
-    isFrameOnly: state.view.isFrameOnly,
-  });
+  const { isFrameOnly } = state.view;
+  paintPicture(canvas, subject, { design: currentDesign(), isStory: isStory(), isFrameOnly });
   const preview = document.getElementById('preview');
   preview.src = canvas.toDataURL('image/png');
   /* only a picture with a photo on it takes touch gestures, otherwise the page scrolls */
-  preview.classList.toggle('has-photo', Boolean(photo.image) && !state.view.isFrameOnly);
+  preview.classList.toggle('has-photo', Boolean(photo.image) && !isFrameOnly);
   if (!withThumbnails) return;
-
-  for (const thumbnail of document.querySelectorAll('[data-thumb]')) {
-    const full = document.createElement('canvas');
-    paintPicture(full, subject, { design: thumbnail.dataset.thumb, isStory: isStory() });
-    thumbnail.width = THUMBNAIL.width;
-    thumbnail.height = isStory() ? THUMBNAIL.storyHeight : THUMBNAIL.postHeight;
-    thumbnail.getContext('2d').drawImage(full, 0, 0, thumbnail.width, thumbnail.height);
-  }
+  const thumbnails = document.querySelectorAll('[data-thumb]');
+  thumbnails.forEach((thumbnail) => drawThumbnail(thumbnail, subject));
 }
 
 /** Draws now, then again once web fonts and crests have arrived. */
 export function showPreview() {
   drawPreview();
-  Promise.all([...WEB_FONTS.map((font) => document.fonts?.load(font)), crestsReady]).then(() =>
-    drawPreview(),
-  );
+  Promise.all([
+    ...WEB_FONTS.map((font) => document.fonts?.load(font, FONT_SAMPLE)),
+    crestsReady,
+  ]).then(() => drawPreview());
 }
 
 /** JPG for a photo, PNG when only the see-through frame is wanted. */

@@ -1,7 +1,6 @@
 /* A player or team frame: the photo stays clear, with WE menu boxes around it. */
 import { drawCrest } from '../assets.js';
-import { roundRect } from '../canvas.js';
-import { paintTeamRows } from './table.js';
+import { drawBox } from '../canvas.js';
 import { AREA, LEFT, caption, header, row, sentence, text } from './theme.js';
 
 const LINE = 64;
@@ -9,7 +8,7 @@ const LIST = { x: 696, width: 360, tall: 58 };
 
 /** The team chip under the header. */
 function teamChip(ctx, info) {
-  roundRect(ctx, LEFT, 164, 420, 74, 37, 'rgba(233,234,238,.95)', '#2b2e36', 4);
+  drawBox(ctx, LEFT, 164, 420, 74, 'rgba(233,234,238,.95)', '#2b2e36', 4);
   drawCrest(ctx, info.team, LEFT + 52, 200, 62);
   text(ctx, info.teamTitle, LEFT + 98, 213, 34, { align: 'left', weight: 700, maxWidth: 300 });
 }
@@ -49,11 +48,8 @@ export const WE_FRAME = {
       });
     });
   },
-  /* the monthly table or champion squad, in this look */
+  /* the champion squad, in this look */
   panel(ctx, info) {
-    if (info.table) {
-      const teams = info.table.map((team, i) => ({ ...team, title: team.name, isLeader: !i }));
-      paintTeamRows(ctx, teams, 260, teams.length > 4 ? 76 : 96);
-    } else if (info.squad) squadList(ctx, info.squad);
+    if (info.squad) squadList(ctx, info.squad);
   },
 };

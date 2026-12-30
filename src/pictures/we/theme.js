@@ -1,6 +1,6 @@
 /* The WE look: the grey menus of an early-2000s console football game. */
 import { drawCoverPhoto, drawCrest, photo } from '../assets.js';
-import { WIDTH, drawText, linearGradient, roundRect } from '../canvas.js';
+import { WIDTH, drawText, linearGradient, drawBox } from '../canvas.js';
 
 export const COLORS = { dark: '#262a33', ink: '#16181d', line: '#70747d', gold: '#e6c24a' };
 export const LEFT = 24;
@@ -70,7 +70,7 @@ export function row(ctx, x, y, width, tall, isChosen) {
 /** The help bar along the foot, with its little yellow button. */
 export function footer(ctx, value, height, safeBottom) {
   const top = height - safeBottom - 104;
-  roundRect(ctx, LEFT, top, AREA, 80, 8, 'rgba(10,12,18,.9)', '#888e9b', 4);
+  drawBox(ctx, LEFT, top, AREA, 80, 'rgba(10,12,18,.9)', '#888e9b', 4);
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 5;
   ctx.strokeRect(LEFT + 28, top + 26, 28, 28);

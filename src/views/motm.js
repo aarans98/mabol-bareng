@@ -10,7 +10,9 @@ export function motmCard(matchday) {
   const player = hasResults(matchday) && findPlayer(state.league, winner);
   const team = player && teamOfPlayer(matchday, player.id);
   if (!team) return '';
-  const day = buildPlayerStats(state.league.players, [matchday]).find((row) => row.id === player.id);
+  const day = buildPlayerStats(state.league.players, [matchday]).find(
+    (row) => row.id === player.id,
+  );
   const tiles = [
     ['Matches', day.played],
     ['Goals', day.goals],

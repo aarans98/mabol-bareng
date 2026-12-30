@@ -1,5 +1,5 @@
 /* A player's totals in blue boxes under their photo. */
-import { fade, roundRect } from '../canvas.js';
+import { fade, drawBox } from '../canvas.js';
 import { COLORS, border, brand, slanted, text } from './theme.js';
 
 const TILE = { width: 310, height: 136, gap: 15 };
@@ -21,7 +21,7 @@ export const NIGHT_PLAYER_CARD = {
     info.tiles.forEach(([value, label], i) => {
       const x = 60 + (i % 3) * (TILE.width + TILE.gap);
       const y = top + Math.floor(i / 3) * (TILE.height + TILE.gap);
-      roundRect(ctx, x, y, TILE.width, TILE.height, 14, COLORS.blue);
+      drawBox(ctx, x, y, TILE.width, TILE.height, COLORS.blue);
       const middle = x + TILE.width / 2;
       text(ctx, value, middle, y + 88, 90, { weight: 900, maxWidth: 280 });
       text(ctx, label.toUpperCase(), middle, y + 122, 28, { letterSpacing: 2, maxWidth: 290 });

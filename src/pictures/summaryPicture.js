@@ -3,6 +3,7 @@
 import { toDate } from '../shared/format.js';
 import { drawCoverPhoto, drawCrest, photo } from './assets.js';
 import { drawText, linearGradient } from './canvas.js';
+import { swirls } from './swirls.js';
 
 const MONTHS_ID = [
   'Januari',
@@ -27,34 +28,14 @@ function paintBackdrop(ctx, width, height) {
     ctx.fillStyle = `rgba(13,10,82,${0.72 * (1 - photo.transparency)})`;
     ctx.fillRect(0, 0, width, height);
   }
-  ctx.strokeStyle = 'rgba(190,80,230,.4)';
-  ctx.lineWidth = 3;
-  for (const [ox, oy, dx, dy] of [
-    [0, 0, 1, 1],
-    [width, 0, -1, 1],
-    [0, height, 1, -1],
-    [width, height, -1, -1],
-  ])
-    for (let n = 0; n < 6; n++) {
-      ctx.beginPath();
-      ctx.moveTo(ox, oy + dy * (70 + n * 26));
-      ctx.bezierCurveTo(
-        ox + dx * 90,
-        oy + dy * (20 + n * 30),
-        ox + dx * (40 + n * 20),
-        oy + dy * (110 + n * 8),
-        ox + dx * (90 + n * 24),
-        oy,
-      );
-      ctx.stroke();
-    }
+  swirls(ctx, width, height);
 }
 
 function paintHeader(ctx, info, safeTop) {
   const date = toDate(info.date),
     month = MONTHS_ID[date.getMonth()];
   drawCrest(ctx, 'program', 92, safeTop + 105, 130);
-  drawText(ctx, 'FULL TIME', 540, safeTop + 55, 34, {
+  drawText(ctx, info.isSchedule ? 'MATCH SCHEDULE' : 'FULL TIME', 540, safeTop + 55, 34, {
     font: 'condensed',
     weight: 700,
     letterSpacing: 10,
@@ -126,7 +107,7 @@ function placeMatches(ctx, info, width, height, safeTop, safeBottom) {
 }
 
 /** One match, drawn around x = 0 with its top at y = 0. */
-function paintMatch(ctx, m) {
+function paintMatch(ctx, m, isSharp) {
   const x0 = -540;
   for (const [pts] of [
     [
@@ -150,7 +131,7 @@ function paintMatch(ctx, m) {
     pts.forEach(([x, v], n) => ctx[n ? 'lineTo' : 'moveTo'](x0 + x, v));
     ctx.closePath();
     ctx.fillStyle = ctx.strokeStyle = '#8c2fb8';
-    ctx.lineJoin = 'round';
+    ctx.lineJoin = isSharp ? 'miter' : 'round';
     ctx.lineWidth = 18;
     ctx.fill();
     ctx.stroke();
@@ -174,8 +155,11 @@ function paintMatch(ctx, m) {
     ['VS', 540, 38, 36],
     [m.awayScore, 655, 30, 40],
   ]) {
+    /* a match still to come only has the VS circle */
+    if (txt === undefined) continue;
     ctx.beginPath();
-    ctx.arc(x0 + x, 54, r, 0, 7);
+    if (isSharp) ctx.rect(x0 + x - r, 54 - r, 2 * r, 2 * r);
+    else ctx.arc(x0 + x, 54, r, 0, 7);
     ctx.fillStyle = '#fff';
     ctx.fill();
     drawText(ctx, txt, x0 + x, 54 + size * 0.36, size, {
@@ -213,7 +197,7 @@ export function paintSummary(ctx, width, height, info, isFrameOnly, safeTop, saf
     ctx.save();
     ctx.translate(x, y);
     ctx.scale(scale, scale);
-    paintMatch(ctx, m);
+    paintMatch(ctx, m, info.isSchedule);
     ctx.restore();
   }
 }

@@ -1,7 +1,7 @@
-/* Two more looks for the match summary, beside the original full-time poster. */
+/* The Daylight match summary, and the column layout the themed summaries share. */
 import { toDate } from '../shared/format.js';
 import { drawCoverPhoto, drawCrest, photo } from './assets.js';
-import { drawText, football, linearGradient, polygon, roundRect } from './canvas.js';
+import { drawText, linearGradient, polygon, drawBox } from './canvas.js';
 
 const title = (info) =>
   info.headline ? info.headline.toUpperCase() : `${info.week.split(' • ')[0].toUpperCase()}`;
@@ -22,6 +22,10 @@ function backdrop(ctx, width, height, colors, rgb) {
   ctx.fillStyle = `rgba(${rgb},${0.75 * (1 - photo.transparency)})`;
   ctx.fillRect(0, 0, width, height);
 }
+
+/** "3 - 1", or "VS" for a match that has not been played. */
+export const scoreOf = (match, dash = ' - ') =>
+  match.homeScore === undefined ? 'VS' : `${match.homeScore}${dash}${match.awayScore}`;
 
 /**
  * Shares the space below the header between the matches, two columns when there are many.
@@ -79,7 +83,7 @@ export function scorerLines(ctx, lines, x, y, align, color) {
 }
 
 /** Light TV-style results board: one white card per match. */
-function paintScoreboard(ctx, width, height, info, isFrameOnly, safeTop, safeBottom) {
+export function paintScoreboard(ctx, width, height, info, isFrameOnly, safeTop, safeBottom) {
   if (!isFrameOnly) backdrop(ctx, width, height, ['#f4f6fb', '#dfe4f1'], '238,241,248');
   polygon(
     ctx,
@@ -94,7 +98,7 @@ function paintScoreboard(ctx, width, height, info, isFrameOnly, safeTop, safeBot
   ctx.fillStyle = '#ff4d2e';
   ctx.fillRect(0, height - 18, width, 18);
   drawCrest(ctx, 'program', 955, safeTop + 105, 140);
-  drawText(ctx, 'FULL TIME', 60, safeTop + 62, 36, {
+  drawText(ctx, info.isSchedule ? 'MATCH SCHEDULE' : 'FULL TIME', 60, safeTop + 62, 36, {
     font: 'condensed',
     weight: 700,
     align: 'left',
@@ -122,14 +126,14 @@ function paintScoreboard(ctx, width, height, info, isFrameOnly, safeTop, safeBot
     line: 30,
   };
   layout(ctx, info, box, (match, tall) => {
-    roundRect(ctx, 0, 0, 1000, tall - 10, 22, '#fff', '#d5dbeb', 3);
+    drawBox(ctx, 0, 0, 1000, tall - 10, '#fff', '#d5dbeb', 3);
     drawCrest(ctx, match.home, 62, 52, 76);
     drawCrest(ctx, match.away, 938, 52, 76);
     const name = { font: 'condensed', weight: 900, color: '#101426', maxWidth: 270 };
     drawText(ctx, match.homeName.toUpperCase(), 120, 70, 50, { ...name, align: 'left' });
     drawText(ctx, match.awayName.toUpperCase(), 880, 70, 50, { ...name, align: 'right' });
-    roundRect(ctx, 405, 14, 190, 76, 14, '#0b1d4a');
-    drawText(ctx, `${match.homeScore} - ${match.awayScore}`, 500, 72, 60, {
+    drawBox(ctx, 405, 14, 190, 76, '#0b1d4a');
+    drawText(ctx, scoreOf(match), 500, 72, 60, {
       font: 'condensed',
       weight: 900,
       maxWidth: 170,
@@ -138,58 +142,3 @@ function paintScoreboard(ctx, width, height, info, isFrameOnly, safeTop, safeBot
     scorerLines(ctx, match.awayLines, 970, 124, 'right', '#4a5270');
   });
 }
-
-/** Night match on the pitch: big scores over dark green grass. */
-function paintPitch(ctx, width, height, info, isFrameOnly, safeTop, safeBottom) {
-  if (!isFrameOnly) {
-    backdrop(ctx, width, height, ['#0d5c36', '#062a1b'], '6,42,27');
-    ctx.fillStyle = 'rgba(255,255,255,.035)';
-    for (let y = 0; y < height; y += 240) ctx.fillRect(0, y, width, 120);
-    ctx.strokeStyle = 'rgba(255,255,255,.18)';
-    ctx.lineWidth = 5;
-    ctx.strokeRect(30, 30, width - 60, height - 60);
-    ctx.beginPath();
-    ctx.moveTo(30, height / 2);
-    ctx.lineTo(width - 30, height / 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(width / 2, height / 2, 170, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-  drawCrest(ctx, 'program', 540, safeTop + 100, 130);
-  football(ctx, 150, safeTop + 105, 46);
-  football(ctx, 930, safeTop + 105, 46);
-  drawText(ctx, title(info), 540, safeTop + 248, 92, { maxWidth: 900, letterSpacing: 3 });
-  drawText(ctx, `FULL TIME • ${longDate(info).toUpperCase()}`, 540, safeTop + 292, 30, {
-    font: 'condensed',
-    weight: 700,
-    color: '#ffd21f',
-    letterSpacing: 3,
-  });
-  const box = {
-    width,
-    top: safeTop + 305,
-    bottom: height - safeBottom - 45,
-    cell: 1000,
-    base: 118,
-    line: 30,
-  };
-  layout(ctx, info, box, (match, tall) => {
-    roundRect(ctx, 0, 0, 1000, tall - 10, 54, 'rgba(3,20,13,.82)', 'rgba(255,255,255,.22)', 3);
-    drawCrest(ctx, match.home, 70, 54, 80);
-    drawCrest(ctx, match.away, 930, 54, 80);
-    const name = { font: 'condensed', weight: 900, maxWidth: 230 };
-    drawText(ctx, match.homeName.toUpperCase(), 130, 72, 48, { ...name, align: 'left' });
-    drawText(ctx, match.awayName.toUpperCase(), 870, 72, 48, { ...name, align: 'right' });
-    drawText(ctx, match.homeScore, 420, 86, 86, { color: '#ffd21f' });
-    drawText(ctx, ':', 500, 78, 60);
-    drawText(ctx, match.awayScore, 580, 86, 86, { color: '#ffd21f' });
-    scorerLines(ctx, match.homeLines, 45, 124, 'left', '#cfe9dc');
-    scorerLines(ctx, match.awayLines, 955, 124, 'right', '#cfe9dc');
-  });
-}
-
-export const SUMMARY_DESIGNS = {
-  scoreboard: { label: 'Scoreboard', draw: paintScoreboard },
-  pitch: { label: 'Pitch', draw: paintPitch },
-};

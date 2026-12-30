@@ -1,6 +1,6 @@
 /* Draws the current screen and the navigation bar. */
 import { adminView } from './admin/adminView.js';
-import { filterPlayerChips } from './admin/matchdayPanel.js';
+import { filterPlayerChips } from './admin/newMatchdayForm.js';
 import { filterRoster } from './admin/playersPanel.js';
 import { hasResults } from './domain/league.js';
 import { showPreview } from './pictures/studio.js';

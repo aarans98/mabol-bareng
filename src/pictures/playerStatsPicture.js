@@ -1,13 +1,13 @@
 /* A player's numbers over their photo, in several designs.
    info: { name, role, season, tiles: [[value, label]], seasons: [[year, stats]] } */
 import { drawCrest, photo } from './assets.js';
-import { drawText, linearGradient, roundRect } from './canvas.js';
+import { drawText, linearGradient, drawBox } from './canvas.js';
 import { NIGHT_PLAYER_CARD } from './night/playerCard.js';
 import { WE_PLAYER_CARD } from './we/playerCard.js';
+import { THEMED_CARDS, inOrder } from './themes/index.js';
 
 export const STATS_DESIGNS = {
-  night: NIGHT_PLAYER_CARD,
-  we: WE_PLAYER_CARD,
+  ...inOrder(NIGHT_PLAYER_CARD, WE_PLAYER_CARD, THEMED_CARDS),
   classic: {
     label: 'Classic',
     draw(ctx, width, height, info, safeTop, safeBottom, showBadge) {
@@ -49,7 +49,7 @@ export const STATS_DESIGNS = {
       info.tiles.forEach(([v, label], n) => {
         const x = 60 + (n % 3) * 325,
           y = y0 + 10 + Math.floor(n / 3) * 150;
-        roundRect(ctx, x, y, 310, 136, 18, 'rgba(255,255,255,.1)');
+        drawBox(ctx, x, y, 310, 136, 'rgba(255,255,255,.1)');
         drawText(ctx, v, x + 155, y + 88, 90, { font: 'condensed', weight: 900, maxWidth: 280 });
         drawText(ctx, label.toUpperCase(), x + 155, y + 122, 28, {
           font: 'condensed',
@@ -87,7 +87,7 @@ export const STATS_DESIGNS = {
       const y0 = height - safeBottom - 560;
       ctx.fillStyle = '#fff';
       ctx.beginPath();
-      ctx.roundRect(30, y0, 1020, height - y0 - 30, 36);
+      ctx.rect(30, y0, 1020, height - y0 - 30);
       ctx.fill();
       ctx.fillStyle = '#ff4d2e';
       ctx.fillRect(80, y0 + 44, 110, 10);

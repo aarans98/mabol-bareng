@@ -1,5 +1,28 @@
 # Release notes
 
+## v0.3.0-beta (30 December 2026)
+
+### New
+- Four share picture designs: **PL**, **WE PSX**, **JPN** and **Pecel Lele**.
+- A **match schedule** picture for matches not yet played.
+- A **team squads** picture, for all teams or one team.
+
+### Changed
+- Every share picture uses the same list of designs. "Original" and "Scoreboard" were renamed.
+- Boxes on the share pictures have square corners. The app keeps its rounded corners.
+- The monthly table picture follows the standings design.
+
+### Fixed
+- Date and matchday pickers stay inside their cards.
+
+### Removed
+- The Pitch design.
+
+### For maintainers
+- Unused code is gone.
+- Long functions in the app, admin, rules and Excel export code are split into small files (new folder `src/events`).
+- Some picture-drawing functions are still long and are next to be split.
+
 ## v0.2.0-beta (29 December 2026)
 
 ### New

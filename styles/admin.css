@@ -144,7 +144,7 @@ summary.head {
     height: 18px;
   }
 }
-/* date and matchday pickers fill their card evenly; iOS needs appearance reset for dates */
+/* date and matchday pickers (matchday and cash tabs) fill their card evenly; iOS needs appearance reset for dates */
 .admin .date-field,
 .admin #day {
   display: block;
