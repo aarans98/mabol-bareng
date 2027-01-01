@@ -2,6 +2,8 @@
    To add a design: { label, draw(ctx, width, height, info, safeTop, safeBottom) }.
    safeTop and safeBottom keep text clear of Instagram's story buttons.
    info: { kicker, name, team, hero, heroLabel, week } */
+import { cardFrame } from './themes/card/frame.js';
+import { HERO, DARK } from './themes/card/palettes.js';
 import { ART_FRAMES } from './artFrames.js';
 import { NIGHT_FRAME } from './night/frame.js';
 import { WE_FRAME } from './we/frame.js';
@@ -10,6 +12,7 @@ import { JPN_FRAME } from './themes/jpn/frame.js';
 import { PECEL_FRAME } from './themes/pecel/frame.js';
 import { PL_FRAME } from './themes/pl/frame.js';
 import { PSX_FRAME } from './themes/psx/frame.js';
+import { WC02_FRAME } from './themes/wc02/frame.js';
 import { drawCrest } from './assets.js';
 import { drawText, fade, football, polygon, drawBox, seededRandom, star } from './canvas.js';
 
@@ -20,6 +23,9 @@ export const FRAMES = {
   night: NIGHT_FRAME,
   we: WE_FRAME,
   psx: PSX_FRAME,
+  wc02: WC02_FRAME,
+  hero: cardFrame(HERO),
+  dark: cardFrame(DARK),
   pl: PL_FRAME,
   jpn: JPN_FRAME,
   pecel: PECEL_FRAME,

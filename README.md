@@ -1,6 +1,6 @@
 # Mabol Bareng
 
-A match centre for a community football league: results, tables, player stats and share pictures, with an admin panel. Plain HTML, CSS and JavaScript, no build step. **v0.3.0-beta** ([release notes](CHANGELOG.md))
+A match centre for a community football league: results, tables, player stats and share pictures, with an admin panel. Plain HTML, CSS and JavaScript, no build step. **v0.4.0-beta** ([release notes](CHANGELOG.md))
 
 ![One-minute preview](docs/preview.gif)
 
@@ -12,7 +12,7 @@ A match centre for a community football league: results, tables, player stats an
 
 - Matchdays, league tables, rankings and player profiles
 - Player of the Match each matchday
-- Share pictures in several designs (UCL by default, plus WE, WE PSX, PL, JPN, Pecel Lele and more): player frames, match summaries, schedule, team squads, standings and season leaders
+- Share pictures in several designs (UCL by default, plus WE, WE PSX, PL, JPN, Pecel Lele, WC02, Hero, Dark and more): player frames, match summaries, schedule, team squads, standings and season leaders
 - Admin: matchday entry, players, private cash book
 - Excel report, including the cash flow
 
