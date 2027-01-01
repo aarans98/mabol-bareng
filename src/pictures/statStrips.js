@@ -1,8 +1,11 @@
 /* A player's goals, assists and clean sheets along the foot of a frame, in that frame's
    own style. Each entry draws one stat centred on (x, y), about 270 wide and 110 tall.
    A new frame needs an entry here under the same key. */
+import { cardBadge } from './themes/card/frame.js';
+import { HERO, DARK } from './themes/card/palettes.js';
 import { jpnBadge } from './themes/jpn/frame.js';
 import { pecelBadge } from './themes/pecel/frame.js';
+import { wc02Badge } from './themes/wc02/frame.js';
 import { drawText, polygon, drawBox, star } from './canvas.js';
 
 const WIDTH = 1080;
@@ -17,6 +20,9 @@ const caption = (badge) => `${badge.value} ${badge.label.toUpperCase()}`;
 const STRIPS = {
   jpn: jpnBadge,
   pecel: pecelBadge,
+  wc02: wc02Badge,
+  hero: cardBadge(HERO),
+  dark: cardBadge(DARK),
   /* black menu boxes with the yellow cursor */
   psx(ctx, { badge, x, y }) {
     drawBox(ctx, x - 135, y - 44, 270, 88, '#0a0d14', '#ffd83b', 5);

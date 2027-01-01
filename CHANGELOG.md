@@ -1,5 +1,14 @@
 # Release notes
 
+## v0.4.0-beta (1 January 2027)
+
+### New
+- Three share picture designs: **WC02**, **Hero** and **Dark**.
+- Hero and Dark show player pictures as a card with the photo inside it. In story format the card keeps the same shape and is centred.
+
+### For maintainers
+- Hero and Dark share one set of card code in `src/pictures/themes/card`. A new colour set needs an entry in `palettes.js` and one line in each theme list.
+
 ## v0.3.0-beta (30 December 2026)
 
 ### New

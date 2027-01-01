@@ -1,9 +1,12 @@
 /* The colours and lettering of each theme. Layouts read these, so they stay the same for all. */
+import { HERO, DARK } from './card/palettes.js';
+import { cardSkin } from './card/skin.js';
 import { JPN_SKIN } from './jpn/skin.js';
 import { PECEL_SKIN } from './pecel/skin.js';
 import { PL_SKIN } from './pl/skin.js';
 import { PSX_SKIN } from './psx/skin.js';
 import { skin } from './skin.js';
+import { WC02_SKIN } from './wc02/skin.js';
 
 export const SKINS = [
   skin('royal', 'Royal', {
@@ -32,6 +35,9 @@ export const SKINS = [
     outline: '#fff',
   }),
   PSX_SKIN,
+  WC02_SKIN,
+  cardSkin(HERO),
+  cardSkin(DARK),
   PL_SKIN,
   JPN_SKIN,
   PECEL_SKIN,
